@@ -45,6 +45,7 @@ The project also encourages the use and need for low level implementations of se
    - [Forward Propagation](#forward-propagation)
      - [Pre-Activated Neuron](#pre-activated-neuron)
      - [Activation Function ReLU](#activation-function-relu)
+     - [Softmax Activation Function](#softmax-activation-function)
 
 ## Chapter I
 
