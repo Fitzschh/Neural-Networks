@@ -729,3 +729,5 @@ So now, we have the loss value of $ŷ$. And we can use that to measure and deter
 ### <ins>Backpropagation</ins>
 
 Now that we have a loss value for our network, we can then determine by how right, or how wrong our network may be, based on their predictions. The reason for representing the inaccuracy of our network through numerical means, is to be able to use this value to trace back the network, and determine which parameter is causing this numerical value.
+
+Backpropagation is basically forward propagation, ran backwards. Instead of inputs $x$ being passed through the network, in backpropagation, the loss $L$ is passed back toward the network.
