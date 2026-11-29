@@ -779,4 +779,5 @@ $$
 \frac{\Delta y}{\Delta x} = \frac{f(x + \Delta x) - f(x)}{\Delta x}
 $$
 
+Where $f(x + \Deltax) - f(x)$ simply means that, by how much $y$ increases, for each time $x$ moves by a small amount. Since we know that $y =f(x)$, then $f(x + \Deltax)$ would be $y$ when $x$ moves. So, $f(x + \Delta x) - f(x)$ basically says subtract the new $y$ with the old $y$, and that would be the movement in $y$ relative to $x$.
 
