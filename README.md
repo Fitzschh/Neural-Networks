@@ -757,3 +757,10 @@ To understand how we are able to determine which specific parameter is affecting
 
 What is the rate of change exactly? 
 
+Suppose we have a function $f(x)$, where:
+
+$$
+f(x) = 5x
+$$
+
+We know that for each input of x, it is multiplied by 5, starting from $x=1$, then increment $x$ by 1 each time, we can see that the function increases by 5 for each input. 
