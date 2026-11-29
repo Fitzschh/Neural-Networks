@@ -776,7 +776,7 @@ $$
 To find the slope:
 
 $$
-\frac{\delta y}{\delta x} = \frac{f(x + \delta x) - f(x)}{\delta x}
+\frac{\Delta y}{\Delta x} = \frac{f(x + \Delta x) - f(x)}{\Delta x}
 $$
 
 
