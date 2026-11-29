@@ -739,6 +739,12 @@ $$
 x \rightarrow Wx + b \rightarrow z \rightarrow ReLU(z) \rightarrow a \rightarrow W_2a + b_2 \rightarrow z_2 \rightarrow ReLU(z_2) \rightarrow a_2 \rightarrow W_3a_2 + b_3 \rightarrow \dots \rightarrow z_n \rightarrow Softmax(z_n) \rightarrow ŷ \rightarrow L
 $$
 
+For the backpropagation, it flows the opposite side:
+
+$$
+L \rightarrow ŷ \rightarrow Softmax(z_n) \rightarrow z_n \rightarrow W_na_{n-1} + b_n \rightarrow \dots \rightarrow a_2 \rightarrow ReLU(z_2) \rightarrow z_2 \rightarrow W_2a + b_2 \rightarrow a \rightarrow ReLU(z) \rightarrow z \rightarrow Wx + b
+$$
+
 Why is backpropagation essential?
 
 - In order to trace which parameter is causing the recorded loss of the network in that specific iteration or runtime, we must pass the information or data currently available to us, which is the loss; then determine which parameters caused such outcome.
