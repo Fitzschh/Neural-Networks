@@ -48,6 +48,7 @@ The project also encourages the use and need for low level implementations of se
      - [Softmax Activation Function](#softmax-activation-function)
      - [Cross-Entropy Loss](#cross-entropy-loss)
    - [Backpropagation](#backpropagation)
+   - [Partial Derivative](#partial-derivative)
 
 ## Chapter I
 
