@@ -736,3 +736,5 @@ Why is backpropagation essential?
 
 - In order to trace which parameter is causing the recorded loss of the network in that specific iteration or runtime, we must pass the information or data currently available to us, which is the loss; then determine which parameters caused such outcome.
 
+One certain mathematical concept should be able to track how a certain variable affects how the results can change. And that is derivatives, or finding the rate of change of this variable with respect to the variable affecting it.
+
