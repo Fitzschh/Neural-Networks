@@ -738,3 +738,7 @@ Why is backpropagation essential?
 
 One certain mathematical concept should be able to track how a certain variable affects how the results can change. And that is derivatives, or finding the rate of change of this variable with respect to the variable affecting it.
 
+#### <ins>Partial Derivatives</ins>
+
+To understand how we are able to determine which specific parameter is affecting the loss of the network, we must first understand how derivatives work, or how the rate of change can numerically represent the relationship of a certain parameter toward the result or the prediction.
+
