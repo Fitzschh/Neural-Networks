@@ -47,6 +47,7 @@ The project also encourages the use and need for low level implementations of se
      - [Activation Function ReLU](#activation-function-relu)
      - [Softmax Activation Function](#softmax-activation-function)
      - [Cross-Entropy Loss](#cross-entropy-loss)
+   - [Backpropagation](#backpropagation)
 
 ## Chapter I
 
