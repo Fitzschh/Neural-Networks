@@ -733,6 +733,12 @@ Now that we have a loss value for our network, we can then determine by how righ
 
 Backpropagation is basically forward propagation, ran backwards. Instead of inputs $x$ being passed through the network, in backpropagation, the loss $L$ is passed back toward the network.
 
+In forward propagation, we started with a flow like:
+
+$$
+x \rightarrow Wx + b \rightarrow z \rightarrow ReLU(z) \rightarrow a \rightarrow W_2a + b_2 \rightarrow z_2 \rightarrow ReLU(z_2) \rightarrow a_2 \rightarrow W_3a_2 + b_3 \rightarrow \dots \rightarrow z_n \rightarrow Softmax(z_n) \rightarrow ŷ \rightarrow L
+$$
+
 Why is backpropagation essential?
 
 - In order to trace which parameter is causing the recorded loss of the network in that specific iteration or runtime, we must pass the information or data currently available to us, which is the loss; then determine which parameters caused such outcome.
@@ -742,4 +748,6 @@ One certain mathematical concept should be able to track how a certain variable 
 #### <ins>Partial Derivatives</ins>
 
 To understand how we are able to determine which specific parameter is affecting the loss of the network, we must first understand how derivatives work, or how the rate of change can numerically represent the relationship of a certain parameter toward the result or the prediction.
+
+What is the rate of change exactly? 
 
