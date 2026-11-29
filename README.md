@@ -46,6 +46,7 @@ The project also encourages the use and need for low level implementations of se
      - [Pre-Activated Neuron](#pre-activated-neuron)
      - [Activation Function ReLU](#activation-function-relu)
      - [Softmax Activation Function](#softmax-activation-function)
+     - [Cross-Entropy Loss](#cross-entropy-loss)
 
 ## Chapter I
 
