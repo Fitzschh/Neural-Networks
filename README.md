@@ -43,6 +43,7 @@ The project also encourages the use and need for low level implementations of se
      - [Hidden Layers](#hidden-layers)
      - [Output Layer](#output-layer)
    - [Forward Propagation](#forward-propagation)
+     - [Pre-Activated Neurons](#pre-activated-neurons)
 
 ## Chapter I
 
