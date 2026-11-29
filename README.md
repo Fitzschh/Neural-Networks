@@ -42,6 +42,7 @@ The project also encourages the use and need for low level implementations of se
      - [Input Layer](#input-layer)
      - [Hidden Layers](#hidden-layers)
      - [Output Layer](#output-layer)
+   - [Forward Propagation](#forward-propagation)
 
 ## Chapter I
 
