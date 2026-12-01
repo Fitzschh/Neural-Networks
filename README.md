@@ -788,5 +788,7 @@ Some of the most common derivative rules are:
 1. $$\frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}$$
 2. $$\frac{d}{dx}(x^n) = n \cdot x^{n-1}$$
 3. $$\frac{d}{dx}[ln(x)] = \frac{1}{x}$$
+4. $$\frac{d}{dx}[e^x] = e^x
 
+And more, although for our project, these are the only cases we commonly encounter in using.
 
