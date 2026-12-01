@@ -788,3 +788,6 @@ Some of the most common derivative rules are:
 $$
 \frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}
 $$
+$$
+\frac{d}{dx}(x^n) = n \cdot x^{n-1}
+$$
