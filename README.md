@@ -786,5 +786,5 @@ Although there are more modern ways to get the derivatives of a function through
 Some of the most common derivative rules are:
 
 $$
-\frac{d}{dx}[c\cdotg(x)] = c \cdot \frac{dg}{dx}
+\frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}
 $$
