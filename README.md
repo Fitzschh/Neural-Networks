@@ -784,11 +784,9 @@ Where $f(x + \Delta x) - f(x)$ simply means that, by how much $y$ increases, for
 Although there are more modern ways to get the derivatives of a function through a set of rules.
 
 Some of the most common derivative rules are:
-1.
 $$
 \frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}
 $$
-2.
 $$
 \frac{d}{dx}(x^n) = n \cdot x^{n-1}
 $$
