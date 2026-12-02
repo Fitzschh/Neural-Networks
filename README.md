@@ -799,5 +799,5 @@ To visualize how it is used, suppose we want to know the rate of change for $L$ 
 For an instance that we want to find the rate of change for how $W_{2,24}^1$ affects the final $L$ of the network:
 
 $$
-\frac{\partial L}{\partial W_{2,24}^1}
+\frac{\partial L}{\partial W_{2,24}^1} = \frac{\partial L}{\partial ŷ} \frac{\partial ŷ}{\partial z_3} \frac{\partial z_3}{\partial a_2} \frac{\partial a_2}{\partial z_2}
 $$
