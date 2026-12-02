@@ -794,7 +794,7 @@ And more, although for our project, these are the only cases we commonly encount
 
 A partial derivative is basically a derivative of a function, or its rate of change, with respect to a certain variable; while the other variables, are then considered as constant. 
 
-To visualize how it is used, suppose we want to know the rate of change for $L$ with respect to the weights of the first layer $W_{n,m}^1$ - where the subscript indicates what layer of weight it is, while $n$ indicates which neuron, and $m$ for which feature of that neuron this specific weight is.
+To visualize how it is used, suppose we want to know the rate of change for $L$ with respect to the weights of the first layer $W_{n,m}^1$ - where the superscript indicates which layer of weight it is, while $n$ indicates which neuron, and $m$ for which feature of that neuron this specific weight is.
 
 For an instance that we want to find the rate of change for how $W_{2,24}^1$ affects the final $L$ of the network:
 
