@@ -792,3 +792,6 @@ Some of the most common derivative rules are:
 
 And more, although for our project, these are the only cases we commonly encounter in using.
 
+A partial derivative is basically a derivative of a function, or its rate of change, with respect to a certain variable; while the other variables, are then considered as constant. 
+
+
