@@ -810,4 +810,8 @@ $$
 \frac{\partial z_2}{\partial W_{1,1}^2}
 $$
 
-We know that $z_2$ came from $z = W^2a_1 + b_2$, so to get the partial derivative of $\frac{\partial z_2}{\partial W_{1,1}^2}$:
+We know that $z_2$ came from $z_2 = W^2a_1 + b_2$, so to get the partial derivative of $\frac{\partial z_2}{\partial W_{1,1}^2}$:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial}{\partial W_{1,1}^2}[z_2 = W^2a_1 + b_2]
+$$
