@@ -801,3 +801,5 @@ For an instance that we want to find the rate of change for how $W_{2,24}^1$ aff
 $$
 \frac{\partial L}{\partial W_{2,24}^1} = \frac{\partial L}{\partial ŷ} \frac{\partial ŷ}{\partial z_3} \frac{\partial z_3}{\partial a_2} \frac{\partial a_2}{\partial z_2} \frac{\partial z_2}{\partial a_1} \frac{\partial a_1}{\partial z_1} \frac{\partial z_1}{\partial W_{2,24}^1}
 $$
+
+Through chain rule, we should be able to determine how a change in $W_{2,24}^1$ could affect the loss $L$ by simply multiplying the rate of change for each variable that connects $L$ down to $W_{2,24}^1$.
