@@ -842,7 +842,11 @@ $$\frac{d}{dx}[c] = 0$$
 
 Since everything aside from $W_{1,1}^2$ is constant.
 
-$\qquad \qquad \qquad \qquad \qquad \qquad$ We should get:
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ We should get:
 
 $$\frac{\partial z_2}{\partial W_{1,1}^2} = a_1$$
+
+Now we simply apply partial derivatives to each terms, through chain rule; we should be able to get the rate of change of that specific term, to the overall loss.
+
+Basically, we are answering "by how much does this parameter affect the loss?". Through partial derivatives, we were able to answer that exact question.
 
