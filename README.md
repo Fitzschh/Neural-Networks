@@ -803,3 +803,11 @@ $$
 $$
 
 Through chain rule, we should be able to determine how a change in $W_{2,24}^1$ could affect the loss $L$ by simply multiplying the rate of change for each variable that connects $L$ down to $W_{2,24}^1$.
+
+Take this partial derivative as an example:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2}
+$$
+
+We know that $z_2$ came from $z = W^2a_1 + b_2$, so to get the partial derivative of $\frac{\partial z_2}{\partial W_{1,1}^2}$:
