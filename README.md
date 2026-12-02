@@ -785,10 +785,11 @@ Although there are more modern ways to get the derivatives of a function through
 
 Some of the most common derivative rules are:
 
-1. $$\frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}$$
-2. $$\frac{d}{dx}(x^n) = n \cdot x^{n-1}$$
-3. $$\frac{d}{dx}[ln(x)] = \frac{1}{x}$$
-4. $$\frac{d}{dx}[e^x] = e^x$$
+1. $$\frac{d}{dx}[c] = 0$$
+2. $$\frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}$$
+3. $$\frac{d}{dx}(x^n) = n \cdot x^{n-1}$$
+4. $$\frac{d}{dx}[ln(x)] = \frac{1}{x}$$
+5. $$\frac{d}{dx}[e^x] = e^x$$
 
 And more, although for our project, these are the only cases we commonly encounter in using.
 
@@ -828,5 +829,20 @@ $$
 \frac{d}{dx}(x^n) = n \cdot x^{n-1}
 $$
 
-$\qquad \qquad \qquad \qquad \qquad \qquad$ since we are finding the derivative with respect to W_{1,1}^2:
+$\qquad \qquad \qquad \qquad \qquad \qquad$ since we are finding the derivative with respect to $W_{1,1}^2$:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[(1)(W^2)^{1-1}a_1 + b_2]
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[a_1 + b_2]
+$$
+
+Since $x^0 = 1$, the result should be $(1)(1)a_1$, now through constant rule:
+
+$$\frac{d}{dx}[c] = 0$$
+
+Since everything aside from $W_{1,1}^2$ is constant.
+
+$\qquad \qquad \qquad \qquad \qquad \qquad$ We should get:
+
+$$\frac{\partial z_2}{\partial W_{1,1}^2} = a_1$$
 
