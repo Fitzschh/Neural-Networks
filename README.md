@@ -816,6 +816,7 @@ $$
 \frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial}{\partial W_{1,1}^2}[z_2 = W^2a_1 + b_2]
 $$
 $\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ so:
+
 $$
 \frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[W^2a_1 + b_2]
 $$
