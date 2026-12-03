@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \qquad \quad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \quad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
@@ -983,7 +983,7 @@ Observe how this usually goes:
 At first epoch:
 
 $$
-60,000 \rightarrow MLP \rightarrow 60,000 \times MLP's total \theta_{new}
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})}
 $$
 
 So in just first epoch, the network is already doing 60,000 parameter updates to the total parameter of a network.
@@ -993,12 +993,12 @@ For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 1
 So at second epoch, we should be getting:
 
 $$
-60,000 \rightarrow MLP \rightarrow 60,000 \times MLP's total \theta_{new} + 1st Epoch updates
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})} + {}^{1_{st}}Epoch_{updates}
 $$
 
 So for 2nd epoch we should be getting:
 
 $$
-120,000 \times MLP's total \theta_{new}
+120,000 \times MLP_{total(\theta_{new})}
 $$
 
