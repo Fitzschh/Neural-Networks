@@ -940,3 +940,25 @@ $$
 
 Now we have a new value or the updated value of the parameter $\theta = 0.41$. A straightforward interpretation for this calculation would be that the old parameter is affecting the loss positively, meaning the parameter is bigger than intended. So, as a result, the network adjusts this specific parameter to be adjusted downward, hence the subtraction.
 
+Now this works for when a parameter is bigger, but what if it is smaller? Here lies the beauty of this equation, if the weights were affecting the loss negatively, basically saying that the weights of that neuron is simply smaller than expected; the resulting gradient would be negative.
+
+Suppose we have $\nabla_{\theta}L = -4$ instead:
+
+$$
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
+$$
+$$
+\theta_{new} = (0.45) - 0.01(-4)
+$$
+$$
+\theta_{new} = (0.45) - (-0.04)
+$$
+$$
+\theta_{new} = (0.45) + (0.04)
+$$
+$$
+\theta_{new} = 0.49
+$$
+
+Now the parameter's value is increased instead, which is committed to our interpretation earlier, where the parameter is affecting the loss negatively, therefore the parameter is smaller than expected; as such, the network must adjust this parameter to increase to reduce the loss.
+
