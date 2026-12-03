@@ -859,3 +859,25 @@ Now we come to the main question of machine learning and artificial intelligence
 Think back to how we learn something, we first try to annotate a concept with our own understanding of what it is, and most of the time, it is inaccurate. So what do we do with that inaccuracy? Yes, we correct them. In the first place, our concept of a thing is simply a remodeled version of reality. We see an apple, we categorize it as an apple due to it being red, with a roundish shape, and edible. But in reality, there is a lot more that we can say about that apple, for example, it is merely a clump of atoms being combined altogether, the chemical nature of the inside of an apple, and more. So you can't simply say that the apple you have in your mind is the exact apple you see in reality. It is merely a modeled version of what you see, what's in your mind isn't the reality itself, but a model after it. 
 
 Now we know that learning is a process of relentless iteration between what is correct and incorrect. Recall the concept of Cross-Entropy Loss earlier where we defined the concept of accuracy and inaccuracy in a neural network. Since we have our own concept of "correct" and "incorrect", we should be able to pseudo-replicate "learning". 
+
+Now what is a gradient? Mathematically, it means a combination of partial derivatives of a multivariable function with respect to each of its variables. 
+
+Recall this series of partial derivatives:
+
+$$
+\frac{\partial L}{\partial W_{2,24}^1} = \frac{\partial L}{\partial ŷ} \frac{\partial ŷ}{\partial z_3} \frac{\partial z_3}{\partial a_2} \frac{\partial a_2}{\partial z_2} \frac{\partial z_2}{\partial a_1} \frac{\partial a_1}{\partial z_1} \frac{\partial z_1}{\partial W_{n,m}^1}
+$$
+
+The gradient should be:
+
+$$
+\frac{\partial L}{\partial W_{2,24}^1}
+$$
+
+Since it is a combination of partial derivatives starting from the loss, to the weights of the first layer.
+
+Which can also be denoted as:
+
+$$
+\nabla L
+$$
