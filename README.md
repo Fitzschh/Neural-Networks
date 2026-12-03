@@ -964,3 +964,13 @@ $$
 
 Now the parameter's value is increased instead, which is committed to our interpretation earlier, where the parameter is affecting the loss negatively, therefore the parameter is smaller than expected; as such, the network must adjust this parameter to increase to reduce the loss.
 
+### <ins>The Entire Network</ins>
+
+Now that we have established everything we need for the neural networks to be formed as a whole. The only thing left would be to assemble it. 
+
+The entire process is simply just forward propagation, where we propagate the information and data of the inputs, then we calculate the loss, do backpropagation to trace which parameters is affecting the loss and by how much; we then use that calculated loss and find the gradients of each parameters, then finally perform gradient descent to each parameter and update it per iteration.
+
+Notice that "per iteration" is mentioned, and if you recall, we also mentioned that there are more hyperparameters to be discussed. As such, we will be discussing the second hyperparameter to be introduced.
+
+#### <ins>Hyperparameter</ins> - <ins>Epoch</ins>
+
