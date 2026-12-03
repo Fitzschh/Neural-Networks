@@ -1,8 +1,8 @@
-# MNIST Neural Networks from First Principles
-### Mathematical Foundations, Implementation, and Computational Analysis
+ # MNIST Neural Networks from First Principles
+## Mathematical Foundations, Implementation, and Computational Analysis
+### Independent Computational Mathematics and Machine Learning Project
 
-
-
+![Neural Networks](assets/neural-networks-heading.webpg)
 
 ## Overview
 
@@ -13,7 +13,7 @@ Using the MNIST handwritten digit dataset, I built a multilayer neural network t
 
 ### Motivation
 
-The increasing accessibility of machine learning frameworks has significantly simplified the implementation of neural networks. However, these abstractions can obscure the underlying mathematical operations, particularly for individuals attempting to understand how neural networks learn and optimize their parameters.
+The increasing accessibility of machine learning frameworks has significantly simplified the implementation of neural networks. However, these abstractions can obscure the underlying mathematical operations, particularly for individuals attempting to understand how neural networks learn and optimize their parameters. The whole purpose of the project is to learn the core ideas or the fundamental mathematics of a neural network.
 
 ### Methodology
 
@@ -21,19 +21,946 @@ The project serves as a tangible output while learning the fundamental mathemati
 
 The project also encourages the use and need for low level implementations of several functions, such as a summation function made with pure python, or the crucial mathematical functions used in Machine Learning, such as the dot product, softmax and more.
 
-## Neural Network Architecture
+## Table of Contents
 
-![Neural Network Architecture](assets/neural-network.jpeg)
+- [Chapter I](#chapter-i)
+ - [Mathematical Principles](#mathematical-principles)
+   - [Linear Algebra](#linear-algebra)
+     - [Vectors](#vectors)
+     - [Matrices](#matrices)
+   - [Neurons](#neurons)
+     - [Weights](#weights)
+     - [Inputs](#inputs)
+     - [Bias](#bias)
+   - [Linear Transformations](#linear-transformations)
+     - [Scalar to Vector Operations](#scalar-to-vector-operations)
+     - [Dot Product](#dot-product)
+     - [Dimensions](#dimensions)
+- [Chapter II](#chapter-ii)
+ - [Mathematical Implementation](#mathematical-implementation)
+   - [Problem](#problem)
+   - [Neural Network Architecture](#neural-network-architecture)
+     - [4 Layered Neural Network](#4-layered-neural-network)
+     - [Input Layer](#input-layer)
+     - [Hidden Layers](#hidden-layers)
+     - [Output Layer](#output-layer)
+   - [Forward Propagation](#forward-propagation)
+     - [Pre-Activated Neuron](#pre-activated-neuron)
+     - [Activation Function ReLU](#activation-function-relu)
+     - [Softmax Activation Function](#softmax-activation-function)
+     - [Cross-Entropy Loss](#cross-entropy-loss)
+   - [Backpropagation](#backpropagation)
+     - [Partial Derivatives](#partial-derivatives)
+     - [Gradient Descent](#gradient-descent)
 
-### 4 Layered Neural Network
-
-This design is suitable enough for a MNIST Handwritten Digit Classifier Network. The whole purpose of the project is to learn the core ideas or the fundamental mathematics of a neural network.
+## Chapter I
 
 ## Mathematical Principles
 
-### Linear Algebra
+### <ins>Linear Algebra</ins>
 
 In programming, linear algebra has been widely used especially with game development. What actually is the difference between linear algebra and the traditional and usual algebra we learned during high school and college? And why do we need this for Artificial Intelligence as well?
 
 The core idea is that the algebra we know only solves one problem at a time. What makes linear algebra so special is that it allows multiple calculations to happen all at once. And since we are dealing with multivariable problems when it comes to game development or artificial intelligence, linear algebra is crucial in these cases.
+
+#### <ins>Vectors</ins>
+
+In neural networks, vectors are seen differently than how they are in math and physics. In math, they are seen as arrows, a quantity that has both magnitude and direction. In our case, we refer to it as containers for data. It is an array of numbers where it represents a specific attribute or feature. 
+
+Take this equation for example
+
+$$ \mathbf{x} =  
+\begin{bmatrix} 
+x_1 \\ 
+x_2 \\ 
+x_3 
+\end{bmatrix} $$
+
+We can say that the whole vector is an object. While $x_1$, $x_2$, $x_3$ is the features of the object. Suppose that object is a chair, we could say that $x_1$ is representing the legs of a chair, then $x_2$ is whether the chair has a backrest or not, and $x_3$ could be if the chair is portable or not.
+
+#### <ins>Matrices</ins>
+
+Like vectors, a matrix is an array of numbers and information that serves as containers for the data that we need in neural networks.
+
+There are two use cases for the matrix:
+
+1.) Containers of data - storing and representing a series of valuable data (an example would be a data set)
+
+2.) Containers of weights - a weight represents the neuron's ability to influence relative to the received input (most common use case)
+
+Consider this equation:
+
+$$
+\mathbf{A} = 
+\begin{bmatrix}
+x_1 & y_1 & z_1 \\
+x_2 & y_2 & z_2
+\end{bmatrix}
+$$
+
+Where $A$ can be a representation of several objects with their own features, take $x_1$ and $x_2$ for example; they are on the same column, which can also be represented as a vector. While $y$ and $z$ also operate on the same idea. They can conceptually mean that, matrix $A$ contains three objects of the same kind with two features for each. This is how matrices are used as data sets. 
+
+As for how matrices is used commonly in neural networks, which are storing weights. It is a bit different than how it is used as data sets.
+
+Consider this matrix $W$:
+
+$$
+\mathbf{W} =
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+$$
+
+On its own, it simply looks like a matrix with a bunch of numbers in it. Unlike data sets, where the values stored in a matrix is a vector whose use and what it represents are something that we inform beforehand. When storing weights, it is entirely different; it is a bunch of digits distributed randomly in each of their place in the matrix. To understand, knowing why weights are randomly initialized first is important.
+
+### <ins>Neurons</ins>
+
+Neural network is based on the biological neurons humans have, although artificial; it somewhat copies the "learning" process of a neuron. So we form a mathematical concept for these neurons in our program. 
+
+Consider this matrix again: 
+
+$$
+\mathbf{W} =
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+$$
+
+Each column, is the weights of a neuron. And the digits inside that weight is what makes a neuron distinguish an input, at least when trained. In this case, or rather, in most case; the weights are initialized in random as a "raw" representation of an untrained neuron. 
+
+#### <ins>The Mathematical Formula of a Neuron</ins>
+
+$$
+z = Wx + b
+$$
+
+##### This is the most fundamental formula in neural networks
+
+So why is it initialized in random? What exactly are the weights?
+
+#### <ins>Weights</ins>
+
+This is what the matrix $W$ represents on the mathematical formula of a neuron. It is a matrix filled with digits distributed randomly at first. It is random because it crosses out symmetry on the weights. Imagine if all weight values are equal, then the results would be identical as well. This is will make sense later on when the idea of updating the weights is introduced. 
+
+In this matrix: 
+
+$$
+\mathbf{W} =
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+$$
+
+Each digits in a row represents the weights of that neuron. 
+
+#### <ins>Inputs</ins>
+
+This is what $x$ is representing on the mathematical formula of a neuron. Most of the time, it is a vector; but there are cases where it is a matrix as well. But in this project, it is usually a vector containing the features and data of an input. 
+
+Consider this vector:
+
+$$
+\mathbf{x} = 
+\begin{bmatrix}
+0.98 \\
+0.45 \\
+0.32 \\
+0.12 
+\end{bmatrix}
+$$
+
+This is an example of an input where it has four features. It represents the data of an input mathematically. 
+
+#### <ins>Bias</ins>
+
+For the bias where it represents the $b$ on the neuron formula, the primary reason is purely mathematical. Consider the mathematical formula for the neuron $z = Wx + b$. If we removed $b$, the origin for each would be at (0, 0), making it harder for the network to distinguish patterns and is limited only to that certain origin. By adding a bias, the boundaries can be placed anywhere on the graph, as it "shifts" the equation. Which is why the formula for a neuron is $z = Wx + b$. 
+
+Consider this vector:
+
+$$
+\mathbf{b} = 
+\begin{bmatrix}
+0.2 \\
+0.5 \\
+0.1 
+\end{bmatrix}
+$$
+
+One thing you will notice is that the number of rows in a bias is also the same number of rows a weight has. It is because, for each neuron, it has one bias value for each. And we have already established that the number of rows in a matrix containing weights, is the number of neurons there is. 
+
+When combined, the equation eventually looks like this:
+
+$$
+z = Wx + b
+$$
+
+$$
+z = 
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+\begin{bmatrix}
+0.98 \\
+0.45 \\
+0.32 \\
+0.12 
+\end{bmatrix} + 
+\begin{bmatrix}
+0.2 \\
+0.5 \\
+0.1 
+\end{bmatrix}
+$$
+
+This is what a neuron operations looks like mathematically. 
+
+You will also notice that the input vector is the only one that isn't symmetrically aligned to both weights and biases. It is the only one with 4 features while the weights and biases only has three. 
+
+### <ins>Linear Transformations</ins>
+
+#### <ins>Scalar to Vector Operations</ins>
+
+Now we will introduce the first fundamental operations in linear algebra that is essential for neural networks and is the key to understanding why the mathematics inside a neural network works.
+
+Consider this equation:
+
+$$
+c = 4 \qquad
+\mathbf{v} = 
+\begin{bmatrix}
+0.3 \\
+0.2 \\
+0.1 
+\end{bmatrix}
+$$
+$$
+c(\mathbf{v}) = 
+4
+\begin{bmatrix}
+0.3 \\
+0.2 \\
+0.1 
+\end{bmatrix}
+$$
+$$
+c(\mathbf{v}) = 
+\begin{bmatrix}
+4(0.3) \\
+4(0.2) \\
+4(0.1) 
+\end{bmatrix}
+$$
+
+This is an example of a scalar to vector operations, the scalar multiplies every feature of a vector by itself.
+
+But in neural networks, we aren't dealing with just a single digit, but a lot of them. So we do an operation one step further. 
+
+#### <ins>Dot Product</ins>
+
+We have tackled what scalar to vector operations looks like, but what if it’s a vector to vector, or even a vector to matrix operations? That’s what dot product is. Instead of one value affecting a vector, there are several at once. And knowing how it works and behaves is crucial to understanding how the entire neural network operates without abstraction.
+
+Consider this equation: 
+
+$$
+\mathbf{W} = 
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+\qquad
+\mathbf{x} =
+\begin{bmatrix}
+2 \\
+3 \\
+1 \\
+5
+\end{bmatrix}
+$$
+
+Let:
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+\begin{bmatrix}
+2 \\
+3 \\
+1 \\
+5
+\end{bmatrix}
+$$
+
+Unlike scalar to vector where it has one feature, and we only need to multiply that feature to the features inside a vector or a matrix; for a dot product, it is commonly used when a case like vector to vector or vector to matrix happens. 
+
+Take $Wx$ as an example:
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+0.1 & 0.25 & 0.6 & 0.12 \\
+0.23 & 0.43 & 0.23 & 0.11 \\
+0.54 & 0.68 & 0.13 & 0.25
+\end{bmatrix}
+\begin{bmatrix}
+2 \\
+3 \\
+1 \\
+5
+\end{bmatrix}
+$$
+
+Multiply the vector $x$ to each corresponding column per neuron in matrix $W$:
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+0.1(2) +& 0.25(3) +& 0.6(1) +& 0.12(5) \\
+0.23(2) +& 0.43(3) +& 0.23(1) +& 0.11(5) \\
+0.54(2) +& 0.68(3) +& 0.13(1) +& 0.25(5)
+\end{bmatrix}
+$$
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+2.15 \\
+2.53 \\
+4.5
+\end{bmatrix}
+$$
+
+and then sum up the product of each feature into one result per each neuron.
+
+#### <ins>Dimensions</ins>
+
+As you have observed, the result of $Wx$ only has 3 neurons, while the input $x$ has 4 features. That is because the result follows the same dimension as the weights. There are some rules these operations must abide. 
+
+Take a look at this equation:
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+0.1(2) +& 0.25(3) +& 0.6(1) +& 0.12(5) \\
+0.23(2) +& 0.43(3) +& 0.23(1) +& 0.11(5) \\
+0.54(2) +& 0.68(3) +& 0.13(1) +& 0.25(5)
+\end{bmatrix}
+$$
+
+$$
+\mathbf{Wx} =
+\begin{bmatrix}
+2.15 \\
+2.53 \\
+4.5
+\end{bmatrix}
+$$
+
+We see a 3x4 matrix being converted into a 3x1 vector as a result. 
+
+That is because of this theorem:
+
+$$
+\mathbb{ℝ}^{m \times n} \times \mathbb{ℝ}^{n \times 1} \rightarrow \mathbb{ℝ}^{m \times 1}
+$$
+
+Where $m$ is the dimension for the rows of a matrix, while $n$ is the dimension for the columns of a matrix. While a vector has $n$ as a number of rows or features a vector has, and 1 as a column.
+
+Thus, we portray the entire equation as:
+
+$$
+(m \times n)(n \times 1) = (m \times 1)
+$$
+
+In the case of $W$ and $x$, $W$ has dimensions of $(3 \times 4)$ while $x$ has dimensions of $(4 \times 1)$. Notice that in the equation $(m \times n)(n \times 1) = (m \times 1)$, The $n$ of $(m \times n)$ and $(n \times 1)$ has the same value, and in our example; the value is 4. It shows that the number of features a vector must have has to be the same number of columns the matrix has.
+
+## Chapter II
+
+## Mathematical Implementation
+
+### <ins>Problem</ins>
+
+In this project, we have already established that we will be using an MNIST Handwritten Digit Classifier as our sample problem. Since traditional programming cannot determine accurately or in absolute precision what a human's handwritten digit looks like, we must make a computer learn how to think by itself by generalizing a concept or an object through parts, patterns and forms.
+
+As such, we will be constructing a Multilayer Perceptron (MLP) neural network.
+
+### Neural Network Architecture
+
+![Neural Network Architecture](assets/neural-network.jpeg)
+
+Every neuron of each layer is communicating with one another.
+
+#### <ins>4 Layered Neural Network</ins>
+
+This design is suitable enough for a MNIST Handwritten Digit Classifier Network. A neural network consists of several layers, we have the Input Layer, Hidden Layers, and the Output Layer. As they are named, the Input Layer consists the layer where the input is being fed to the network. The Hidden Layers are the extra layers, and is also the layer where "learning" mostly occurs. They can be as many layers as you want, but increasing the number of layers may provide "deep learning" but it doesn't guarantee increase in performance all the time, in fact it could worsen the network when it is forced to do "deep learning" for simple tasks such as recognizing a handwritten digit. And finally, the Output Layer; where the network successfully processes the input and predicts an output.
+
+#### <ins>Input Layer</ins>
+
+To be able to let a network read an image, we must first turn that same image into numerical data. One way to do it would be the color black and white, since we are only dealing with digits; this serves as the best viable approach as of now. We know that black is 0.0 while white is 255.0. We then divide that value by the maximum, which is 255.0 to convert these large whole numbers into numbers lesser than 1 without actually changing their relative proportion, simply we are normalizing the data. Since we are only using Multilayer Perceptron (MLP) as a starting architecture. We turn these numerical data into a flattened vector; making it a 1-D vector with 784 features based on the 28 × 28 pixelated image. 
+
+Take this image as an example:
+
+![Sample Image](images/five_test1.png)
+
+Let us say that this single image of a handwritten digit 5 is a 28 x 28 pixel image. 
+
+We have a total of 784 pixels, so a total of 784 worth of data from a single image.
+
+Instead of reading 28 pixels per row, repeating such process 28 times. A Multilayer Perceptron instead flattens it into a 1-D vectorized data, so the network can read it in one go. 
+
+So it looks like this mathematically:
+
+$$
+\begin{bmatrix}
+x_1 \\
+x_2 \\
+\vdots \\
+x_{784}
+\end{bmatrix}
+$$
+
+Where we have a vector input, with 784 features in total.
+
+#### <ins>Hidden Layers</ins>
+
+To further understand what the hidden layers looks like mathematically, we will be visualizing it through a matrix
+
+Layer 1
+
+$$
+\begin{bmatrix}
+W_{1,1}^1 & W_{1,2}^1 & \cdots & W_{1,m}^1 \\
+W_{2,1}^1 & W_{2,2}^1 & \cdots & W_{2,m}^1 \\
+\vdots & \vdots & \ddots & \vdots \\
+W_{n,1}^1 & W_{n,2}^1 & \cdots & W_{n,m}^1
+\end{bmatrix}
+$$
+
+Layer 2
+
+$$
+\begin{bmatrix}
+W_{1,1}^2 & W_{1,2}^2 & \cdots & W_{1,m}^2 \\
+W_{2,1}^2 & W_{2,2}^2 & \cdots & W_{2,m}^2 \\
+\vdots & \vdots & \ddots & \vdots \\
+W_{n,1}^2 & W_{n,2}^2 & \cdots & W_{n,m}^2
+\end{bmatrix}
+$$
+
+We can see that $W^1$ represents the weights  of Layer 1, while $W^2$ represents the weights of Layer 2. While n represents the number of neurons the layer has. And m is the number of inputs this layer should take as we have discussed previously in dimensions.
+
+#### <ins>Output Layer</ins>
+
+After the entire process, the network ends with a classification vector where it represents the digits the network can choose from as a predicted answer.
+
+It fundamentally looks like this:
+
+$$
+\begin{bmatrix}
+ŷ_0 \\
+ŷ_1 \\
+ŷ_2 \\
+ŷ_3 \\
+ŷ_4 \\
+ŷ_5 \\
+ŷ_6 \\
+ŷ_7 \\
+ŷ_8 \\
+ŷ_9 \\
+\end{bmatrix}
+$$
+
+Where each $ŷ_n$ is a class, where $n$ is the digit that they represent. And the network predicts which of these 10 classes they mathematically lean towards and give a predictive answer. 
+
+### <ins>Forward Propagation</ins>
+
+Forward propagation is the process in which the contents of the input vector, is being passed through the network and is affecting how the neurons react to it along the way.
+
+The flow essentially looks like:
+
+$$
+x \rightarrow W^1x \rightarrow W^1x + b^1 \rightarrow z^1 \rightarrow ReLU(z^1) \rightarrow a^1 \rightarrow W^2a^1 \rightarrow \cdots \rightarrow z^n \rightarrow Softmax(z^n) \rightarrow ŷ_m \rightarrow \mathcal{L}
+$$
+
+Starting from the input vector $x$, multiplied to the weights of the first layer $W^1$, then bias $b^1$ is added, and then results a pre-activated neuron $z^1$, which is plugged into a ReLU function $ReLU(z^1)$, then an activated neuron $a^1$; repeat the process until it reaches the $z^{n^{th}}$ layer of the network, and is activated through a softmax function to classify a digit in the output layer.
+
+#### <ins>Pre-Activated Neuron</ins>
+
+A pre-activated neuron is the result of an input $x$ being processed to a neuron $z = Wx + b$. It is still pre-activated as it hasn't been plugged into an activation function, where it prevents linearity toward the network which allows it to learn more patterns.
+
+This is more of a raw result in a neuron equation, which can either be a negative value or a positive value. Which makes it linear since it still follows the formula $z = Wx + b$, which is highly identical to $y = mx + b$. 
+
+#### <ins>Activation Function ReLU</ins>
+
+ReLU or Rectified Linear Unit, is an activation function used in neural network to determine which neurons must be activated or must not be activated. It is basically the on and off switch for a neuron, allowing it to recognize which value of the input affected which neuron at this specific value. 
+
+The function essentially looks like:
+
+$$
+\text{ReLU}(z) = \begin{cases}
+z, & \text{if } z > 0 \\
+0, & \text{if } z \le 0
+\end{cases}
+$$
+
+Which by definition, takes pre-activated neurons and flattens every negative value to zero as well as neurons that has values of zero, and accepts values above zero as it is.
+
+For example:
+
+$$
+z =
+\begin{bmatrix}
+2.12 \\
+0.90 \\
+1.55 \\
+-1.20 \\
+1.82 \\
+-3.50 \\
+3.45 \\
+0.00 \\
+-0.35
+\end{bmatrix}
+$$
+
+We should be expecting results like:
+
+$$
+a =
+\begin{bmatrix}
+2.12 \\
+0.90 \\
+1.55 \\
+0 \\
+1.82 \\
+0 \\
+3.45 \\
+0 \\
+0
+\end{bmatrix}
+$$
+
+As we can clearly observe, the negative values are eliminated.
+
+Since we essentially have pre-activated neurons like this:
+
+$$
+z =
+\begin{bmatrix}
+z_1 \\
+z_2 \\
+\vdots \\
+z_n
+\end{bmatrix}
+$$
+
+Where $n$ indicates the number of pre-activated neurons this particular layer has produced. 
+
+So we can establish that:
+
+$$
+a_i =
+\text{ReLU}(z_i) = \begin{cases}
+z, & \text{if } z > 0 \\
+0, & \text{if } z \le 0
+\end{cases}
+$$
+
+As both the activated neurons and pre-activated neurons should have the same dimensions of $\mathbb{ℝ}^{n \times 1}$. With each values in $z_i$, must correspond to the activated neurons $a_i$ as a result after activation. These values correspond with one another through the index of $i$. 
+
+#### <ins>Softmax Activation Function</ins>
+
+After successfully passing through several layers, the processed information arrives at the last layer of the network, which is the Output Layer. In our case, the output layer consists of 10 classes for 10 different digits: {0, 1, 2, $\ldots$, 9}. To determine what the answer is, we must only accept one valid answer in our case. To do so, among these 10 digits; we will be combining everything to result with 1. So the main idea is to distribute the information from the network into a single value of 1. 
+
+One mathematical concept that fits well with the means of only one answer is probability. The highest probability among these classes of digit would be the network's answer or predicted answer. So we turn these 10 classes into probabilities, and compare them to other digits to classify which digit is most likely the input is. The core idea would be distributing the information of these logits where the sum to all of them is 1. 
+
+One mathematical idea solves that exact specific problem:
+
+First we will introduce euler's number $e$:
+
+$$
+e \approx 2.7183...
+$$
+
+Why is it relevant?
+
+It prevents numbers from ever becoming negative, it guarantees that every term is strictly positive $(e^z > 0)$.
+
+Why is it essential?
+
+We introduce the activation function that will turn these 10 logits into a probability based answer from the network.
+
+This is the Softmax activation function:
+
+$$
+Softmax = \frac{e^{z_i}}{\sum_{j=0}e^{z_j}}
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or
+
+$$
+ŷ = \frac{e^{z_i}}{\sum_{j=0}e^{z_j}}
+$$
+
+Where $ŷ$ is basically the vector containing the probabilities after the activation function. 
+
+If zero exists in this activation function, in the numerator; it becomes zero. In the denominator though, is significantly worse, which would result to undefined or basically just breaks the equation. So $e^x$ exists, where $x$ is the logits $z_i$ where $i$ represents at which index this logit is.
+
+#### <ins>Cross-Entropy Loss</ins>
+
+The network can now successfully predict a digit, but we have no means of determining how confident and accurate it is in its answers or predictions. As such, the Cross-Entropy Loss is introduced; used for determining how confident or how inaccurate the network is. 
+
+Instead of measuring in accuracy, we will be calculating for inaccuracy instead. The lower the loss between the prediction and the real value is, the successful the network has generalized a concept. Although having no loss, wouldn't automatically be better for a network, as in most case it would mean that the network simply memorized the trained material and struggles to process new information or data.
+
+The equation for Cross-Entropy Loss is:
+
+$$
+\mathcal{L}(y,ŷ) = - \sum_{i=0}^9y_i\ln(ŷ_i)
+$$
+
+
+To understand, comparison between $ŷ$; the network's predicted outcome, and $y$; the true label of the input.
+
+In our case, it usually is written in a form of:
+
+$$
+ŷ =
+\begin{bmatrix}
+ŷ_0 \\
+ŷ_1 \\
+ŷ_2 \\
+ŷ_3 \\
+ŷ_4 \\
+ŷ_5 \\
+ŷ_6 \\
+ŷ_7 \\
+ŷ_8 \\
+ŷ_9
+\end{bmatrix}
+$$
+
+while the true label, or the one-hot encoded vector should look like:
+
+
+$$
+y =
+\begin{bmatrix}
+0 \\
+0 \\
+0 \\
+1 \\
+0 \\
+0 \\
+0 \\
+0 \\
+0 \\
+0 
+\end{bmatrix}
+$$
+
+Where, $y$ contains a vector with the same feature and dimension as the predicted outcome from the network; indicating the true label, where we can see a single class labeled as 1, while every other number is 0. In our example, we can see that the feature in the vector that is labeled with 1, corresponds to the feature $ŷ_3$ on the vector containing the predicted outcome.
+
+From that, we can establish that the one-hot encoded vector $y$ is a true label for an input indicated as 3; since we start at index 0 from $y_0$, and as we can clearly locate which index in the vector has the label 1, the digit's true label is 3.
+
+As an example, suppose we have the two vectors side by side:
+
+$$
+ŷ =
+\begin{bmatrix}
+0.01 \\
+0.00 \\
+0.03 \\
+0.88 \\
+0.00 \\
+0.02 \\
+0.00 \\
+0.02 \\
+0.03 \\
+0.01
+\end{bmatrix}
+\qquad \qquad
+y =
+\begin{bmatrix}
+0 \\
+0 \\
+0 \\
+1 \\
+0 \\
+0 \\
+0 \\
+0 \\
+0 \\
+0 
+\end{bmatrix}
+$$
+
+Observe that the predicted answer $ŷ$, is 88% confident with the answer placed in $ŷ_3$. Compare it with $y$ side by side, we should be able to see that the network was giving a predicted answer $ŷ$, which matches the expected output or true value $y$. 
+
+Now to actually determine the Cross-Entropy Loss for the network's answer:
+
+$$
+\mathcal{L}(y,ŷ) = - \sum_{i=0}^9y_i\ln(ŷ_i)
+$$
+
+Since every entry for $y_i$ is 0 except for $i = 3$, the result would be 0. For $i = 3$, we get:
+
+$$
+\mathcal{L}(y,ŷ) = - y_3\ln(ŷ_3)
+$$
+$$
+\mathcal{L}(y,ŷ) = - (1)\ln(0.88)
+$$
+$$
+\mathcal{L}(y,ŷ) = - \ln(0.88)
+$$
+$$
+\mathcal{L}(y,ŷ) = 0.1278
+$$
+
+So now, we have the loss value of $ŷ$. And we can use that to measure and determine how well the network did. Since the network was only 88% confident with its answers, a loss value should be expected. If it was 100% then there would be no loss; that however, isn't viable and suitable for a network. As there is a difference between a program that is able to answer accurately for a concept that is already familiar to it and struggles with new information; and a program that is able to generalize and understand a concept conceptually rather than accuracy, and is able to answer concepts that is slightly unfamiliar. 
+
+### <ins>Backpropagation</ins>
+
+Now that we have a loss value for our network, we can then determine by how right, or how wrong our network may be, based on their predictions. The reason for representing the inaccuracy of our network through numerical means, is to be able to use this value to trace back the network, and determine which parameter is causing this numerical value.
+
+Backpropagation is basically forward propagation, ran backwards. Instead of inputs $x$ being passed through the network, in backpropagation, the loss $L$ is passed back toward the network.
+
+In forward propagation, we started with a flow like:
+
+$$
+x \rightarrow Wx + b \rightarrow z \rightarrow ReLU(z) \rightarrow a \rightarrow W_2a + b_2 \rightarrow z_2 \rightarrow ReLU(z_2) \rightarrow a_2 \rightarrow W_3a_2 + b_3 \rightarrow \dots \rightarrow z_n \rightarrow Softmax(z_n) \rightarrow ŷ \rightarrow L
+$$
+
+For the backpropagation, it flows the opposite side:
+
+$$
+L \rightarrow ŷ \rightarrow Softmax(z_n) \rightarrow z_n \rightarrow W_na_{n-1} + b_n \rightarrow \dots \rightarrow a_2 \rightarrow ReLU(z_2) \rightarrow z_2 \rightarrow W_2a + b_2 \rightarrow a \rightarrow ReLU(z) \rightarrow z \rightarrow Wx + b
+$$
+
+Why is backpropagation essential?
+
+- In order to trace which parameter is causing the recorded loss of the network in that specific iteration or runtime, we must pass the information or data currently available to us, which is the loss; then determine which parameters caused such outcome.
+
+One certain mathematical concept should be able to track how a certain variable affects how the results can change. And that is derivatives, or finding the rate of change of this variable with respect to the variable affecting it.
+
+#### <ins>Partial Derivatives</ins>
+
+To understand how we are able to determine which specific parameter is affecting the loss of the network, we must first understand how derivatives work, or how the rate of change can numerically represent the relationship of a certain parameter toward the result or the prediction.
+
+What is the rate of change exactly? 
+
+Suppose we have a function $f(x)$, where:
+
+$$
+f(x) = 5x
+$$
+
+We know that for each input of x, it is multiplied by 5, starting from $x=1$, then increment $x$ by 1 each time, we can see that the function increases by 5 for each input. 
+
+Why is that? We must first look into what the definition of a derivative is.
+
+Given a continuous function:
+
+$$
+y = f(x)
+$$
+
+To find the slope:
+
+$$
+\frac{\Delta y}{\Delta x} = \frac{f(x + \Delta x) - f(x)}{\Delta x}
+$$
+
+Where $f(x + \Delta x) - f(x)$ simply means that, by how much $y$ increases, for each time $x$ moves by a small amount. Since we know that $y =f(x)$ then $f(x + \Delta x)$ would be $y$ when $x$ moves. So, $f(x + \Delta x) - f(x)$ basically says subtract the new $y$ with the old $y$, and that would be the movement in $y$ relative to $x$.
+
+Although there are more modern ways to get the derivatives of a function through a set of rules.
+
+Some of the most common derivative rules are:
+
+1. $$\frac{d}{dx}[c] = 0$$
+2. $$\frac{d}{dx}[c \cdot g(x)] = c \cdot \frac{dg}{dx}$$
+3. $$\frac{d}{dx}(x^n) = n \cdot x^{n-1}$$
+4. $$\frac{d}{dx}[ln(x)] = \frac{1}{x}$$
+5. $$\frac{d}{dx}[e^x] = e^x$$
+
+And more, although for our project, these are the only cases we commonly encounter in using.
+
+A partial derivative is basically a derivative of a function, or its rate of change, with respect to a certain variable; while the other variables, are then considered as constant. 
+
+To visualize how it is used, suppose we want to know the rate of change for $L$ with respect to the weights of the first layer $W_{n,m}^1$ - where the superscript indicates which layer of weight it is, while $n$ indicates which neuron, and $m$ for which feature of that neuron this specific weight is.
+
+For an instance that we want to find the rate of change for how $W_{2,24}^1$ affects the final $L$ of the network:
+
+$$
+\frac{\partial L}{\partial W_{2,24}^1} = \frac{\partial L}{\partial ŷ} \frac{\partial ŷ}{\partial z_3} \frac{\partial z_3}{\partial a_2} \frac{\partial a_2}{\partial z_2} \frac{\partial z_2}{\partial a_1} \frac{\partial a_1}{\partial z_1} \frac{\partial z_1}{\partial W_{2,24}^1}
+$$
+
+Through chain rule, we should be able to determine how a change in $W_{2,24}^1$ could affect the loss $L$ by simply multiplying the rate of change for each variable that connects $L$ down to $W_{2,24}^1$.
+
+Take this partial derivative as an example:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2}
+$$
+
+We know that $z_2$ came from $z_2 = W^2a_1 + b_2$, so to get the partial derivative of $\frac{\partial z_2}{\partial W_{1,1}^2}$:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial}{\partial W_{1,1}^2}[z_2 = W^2a_1 + b_2]
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ so:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[W^2a_1 + b_2]
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ through power rule:
+
+$$
+\frac{d}{dx}(x^n) = n \cdot x^{n-1}
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad$ since we are finding the derivative with respect to $W_{1,1}^2$:
+
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[(1)(W^2)^{1-1}a_1 + b_2]
+$$
+$$
+\frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[a_1 + b_2]
+$$
+
+Since $x^0 = 1$, the result should be $(1)(1)a_1$, now through constant rule:
+
+$$\frac{d}{dx}[c] = 0$$
+
+Since everything aside from $W_{1,1}^2$ is constant.
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ We should get:
+
+$$\frac{\partial z_2}{\partial W_{1,1}^2} = a_1$$
+
+Now we simply apply partial derivatives to each terms, through chain rule; we should be able to get the rate of change of that specific term, to the overall loss.
+
+Basically, we are answering "by how much does this parameter affect the loss?". Through partial derivatives, we were able to answer that exact question.
+
+#### <ins>Gradient Descent</ins>
+
+Now we come to the main question of machine learning and artificial intelligence, how can something "learn"? Or in a broader sense, what is learning holistically?
+
+Think back to how we learn something, we first try to annotate a concept with our own understanding of what it is, and most of the time, it is inaccurate. So what do we do with that inaccuracy? Yes, we correct them. In the first place, our concept of a thing is simply a remodeled version of reality. We see an apple, we categorize it as an apple due to it being red, with a roundish shape, and edible. But in reality, there is a lot more that we can say about that apple, for example, it is merely a clump of atoms being combined altogether, the chemical nature of the inside of an apple, and more. So you can't simply say that the apple you have in your mind is the exact apple you see in reality. It is merely a modeled version of what you see, what's in your mind isn't the reality itself, but a model after it. 
+
+Now we know that learning is a process of relentless iteration between what is correct and incorrect. Recall the concept of Cross-Entropy Loss earlier where we defined the concept of accuracy and inaccuracy in a neural network. Since we have our own concept of "correct" and "incorrect", we should be able to pseudo-replicate "learning". 
+
+Now what is a gradient? Mathematically, it means a combination of partial derivatives of a multivariable function with respect to each of its variables. 
+
+Recall this series of partial derivatives:
+
+$$
+\frac{\partial L}{\partial W_{2,24}^1} = \frac{\partial L}{\partial ŷ} \frac{\partial ŷ}{\partial z_3} \frac{\partial z_3}{\partial a_2} \frac{\partial a_2}{\partial z_2} \frac{\partial z_2}{\partial a_1} \frac{\partial a_1}{\partial z_1} \frac{\partial z_1}{\partial W_{n,m}^1}
+$$
+
+The gradient should be:
+
+$$
+\frac{\partial L}{\partial W_{2,24}^1}
+$$
+
+Since it is a combination of partial derivatives starting from the loss, to the weights of the first layer.
+
+Which can also be denoted as:
+
+$$
+\nabla L
+$$
+
+And since we pay respect to which parameter this combination of rate of change is from, denote the parameter as $\theta$, we should get:
+
+$$
+\nabla_{\theta}L
+$$
+
+Where we can say that:
+
+$$
+\nabla_{\theta}L = \frac{\partial L}{\partial \theta}
+$$
+
+is just equally similar, just denoted differently. These are what gradients is, and which we will be using to update the information of the network.
+
+Since we have already established that learning is a relentless process of iteration between "correct" and "incorrect", we must form an equation where it compares both concepts; which we did through [Cross-Entropy Loss](#cross-entropy-loss). And since we have also established how to trace which parameter contributes this certain part of the loss, by how much rate of change can it affect the loss through [Partial Derivatives](#partial-derivatives). We can now use these equations to update our network and make it "learn" mathematically.
+
+Consider this, we have $\theta$ as our parameter, and we have $\nabla_{\theta}L$ as the rate of change towards our loss with respect to parameter $\theta$. What we need is for $\theta$ to be updated and changed by how much it contributes to the loss $L$. But simply doing it directly would be too much, we must also introduce our first hyperparameter for this project.
+
+##### Hyperparameter - $\eta$ The Learning Rate
+
+Since we have all this, the purpose of learning rate is simply to adjust at what rate should the network adjust? If we decided that $\eta = 1$ the network might learn too fast and simply just memorize the correct answers instead of learning how to generalize a concept. And if we decide that $\eta = 0.00000001$, the network might be too slow to learn and could potentially cost a lot of computing power by simply just learning something that could've been done with fewer iterations. So, hyperparameters are simply the parameters we need to adjust ourselves to see which hyperparameter the network performs best with this specific problem. There are more of these that will be introduced later on. 
+
+Now to form the equation of Gradient Descent, where we update parameters based on their contribution towards the loss:
+
+$$
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or 
+
+$$
+\theta_{new} = \theta_{old} - \eta\frac{\partial L}{\partial \theta}
+$$
+
+Whatever notation you want your gradient to be, both works the same way. 
+
+The equation simply translates that, the new parameter $\theta_{new}$ is updated by subtracting $\theta_{old}$ with the gradient $\nabla_{\theta}L$ multiplied with the learning rate $\eta$.
+
+Why subtraction? Suppose we have a resulting gradient of $\nabla_{\theta}L = 4$. And we have a learning rate of $\eta = 0.01$, calculating the equation where our parameter $\theta = 0.45$.
+
+Observe:
+
+$$
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
+$$
+$$
+\theta_{new} = (0.45) - 0.01(4)
+$$
+$$
+\theta_{new} = (0.45) - 0.04
+$$
+$$
+\theta_{new} = 0.41
+$$
+
+Now we have a new value or the updated value of the parameter $\theta = 0.41$. A straightforward interpretation for this calculation would be that the old parameter is affecting the loss positively, meaning the parameter is bigger than intended. So, as a result, the network adjusts this specific parameter to be adjusted downward, hence the subtraction.
+
+Now this works for when a parameter is bigger, but what if it is smaller? Here lies the beauty of this equation, if the weights were affecting the loss negatively, basically saying that the weights of that neuron is simply smaller than expected; the resulting gradient would be negative.
+
+Suppose we have $\nabla_{\theta}L = -4$ instead:
+
+$$
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
+$$
+$$
+\theta_{new} = (0.45) - 0.01(-4)
+$$
+$$
+\theta_{new} = (0.45) - (-0.04)
+$$
+$$
+\theta_{new} = (0.45) + (0.04)
+$$
+$$
+\theta_{new} = 0.49
+$$
+
+Now the parameter's value is increased instead, which is committed to our interpretation earlier, where the parameter is affecting the loss negatively, therefore the parameter is smaller than expected; as such, the network must adjust this parameter to increase to reduce the loss.
 
