@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
@@ -973,4 +973,20 @@ The entire process is simply just forward propagation, where we propagate the in
 Notice that "per iteration" is mentioned, and if you recall, we also mentioned that there are more hyperparameters to be discussed. As such, we will be discussing the second hyperparameter to be introduced.
 
 #### <ins>Hyperparameter</ins> - <ins>Epoch</ins>
+
+Now the network can learn and adjust its parameters in one runtime, but is one runtime enough for a network to learn how to generalize a concept? As such, we introduce **epochs**. Where we will let the network run for several iterations and update itself relative to the inputs it receives. 
+
+To understand, in our MNIST Handwritten Digits MLP (Multilayer Perceptron), we will be using 60,000 worth of sample images for training the network. The network will be learning 60,000 images in one runtime. For reference, one image is an input of 28 by 28 pixels, with our architecture; we flatten this into a 784 feature vector. So the network sees an image, adjust the parameters based on this image and its labels, then another image goes in, and performs the same process for each images; which, will be done for each of the 60,000 sample images we will be using to train our network. So what is an epoch? An epoch is basically by how many iterations should the network run. We have established that the network will be learning a total of 60,000 images for our project, this will be considered as one iteration; so if we say we will be running the network for 5 Epochs, then it would be repeating 60,000 images worth of training 5 times.
+
+Observe how this usually goes:
+
+At first epoch:
+
+$$
+60,000 \rightarrow MLP \rightarrow 60,000 \dot MLP's total \theta_new
+$$
+
+So in just first epoch, the network is already doing 60,000 parameter updates to the total parameter of a network.
+
+For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 10$ architecture for our MLP (Multilayer Perceptron). We should have a total of $(128 \times 784) + (64 \times 128) + (10 \times 64)$ weights in total for the two hidden layers and the output layer. Then also add $128 + 64 + 10$ bias in total, we should be getting a total of $109,386$ parameters updated in one image, and since we have 60,000 images to train the network with; it would be $60,000 \times $109,386$. And since we will be training it with 5 Epochs, the network is updating at $5 \times (60,000 \times $109,386)$.
 
