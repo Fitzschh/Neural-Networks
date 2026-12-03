@@ -908,15 +908,35 @@ Since we have all this, the purpose of learning rate is simply to adjust at what
 Now to form the equation of Gradient Descent, where we update parameters based on their contribution towards the loss:
 
 $$
-\theta_{new} = \theta_{old}\eta\nabla_{\theta}L
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
 $$
 
 $\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or 
 
 $$
-\theta_{new} = \theta_{old}\eta\frac{\partial L}{\partial \theta}
+\theta_{new} = \theta_{old} - \eta\frac{\partial L}{\partial \theta}
 $$
 
 Whatever notation you want your gradient to be, both works the same way. 
 
 The equation simply translates that, the new parameter $\theta_{new}$ is updated by subtracting $\theta_{old}$ with the gradient $\nabla_{\theta}L$ multiplied with the learning rate $\eta$.
+
+Why subtraction? Suppose we have a resulting gradient of $\nabla_{\theta}L = 4$. And we have a learning rate of $\eta = 0.01$, calculating the equation where our parameter $\theta = 0.45$.
+
+Observe:
+
+$$
+\theta_{new} = \theta_{old} - \eta\nabla_{\theta}L
+$$
+$$
+\theta_{new} = (0.45) - 0.01(4)
+$$
+$$
+\theta_{new} = (0.45) - 0.04
+$$
+$$
+\theta_{new} = 0.41
+$$
+
+Now we have a new value or the updated value of the parameter $\theta = 0.41$. A straightforward interpretation for this calculation would be that the old parameter is affecting the loss positively, meaning the parameter is bigger than intended. So, as a result, the network adjusts this specific parameter to be adjusted downward, hence the subtraction.
+
