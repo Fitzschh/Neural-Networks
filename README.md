@@ -896,7 +896,7 @@ $$
 
 is just equally similar, just denoted differently. These are what gradients is, and which we will be using to update the information of the network.
 
-Since we have already established that learning is a relentless process of iteration between "correct" and "incorrect", we must form an equation where it compares both concepts; which we did through - [Cross-Entropy Loss](cross-entropy-loss). And since we have also established how to trace which parameter contributes this certain part of the loss, by how much rate of change can it affect the loss through - [Partial Derivatives](partial-derivatives). We can now use these equations to update our network and make it "learn" mathematically.
+Since we have already established that learning is a relentless process of iteration between "correct" and "incorrect", we must form an equation where it compares both concepts; which we did through [Cross-Entropy Loss](#cross-entropy-loss). And since we have also established how to trace which parameter contributes this certain part of the loss, by how much rate of change can it affect the loss through [Partial Derivatives](#partial-derivatives). We can now use these equations to update our network and make it "learn" mathematically.
 
 Consider this, we have $\theta$ as our parameter, and we have $\nabla_{\theta}L$ as the rate of change towards our loss with respect to parameter $\theta$. What we need is for $\theta$ to be updated and changed by how much it contributes to the loss $L$. But simply doing it directly would be too much, we must also introduce our first hyperparameter for this project.
 
