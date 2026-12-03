@@ -833,6 +833,8 @@ $\qquad \qquad \qquad \qquad \qquad \qquad$ since we are finding the derivative 
 
 $$
 \frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[(1)(W^2)^{1-1}a_1 + b_2]
+$$
+$$
 \frac{\partial z_2}{\partial W_{1,1}^2} = \frac{\partial z_2}{\partial W_{1,1}^2}[a_1 + b_2]
 $$
 
@@ -850,3 +852,8 @@ Now we simply apply partial derivatives to each terms, through chain rule; we sh
 
 Basically, we are answering "by how much does this parameter affect the loss?". Through partial derivatives, we were able to answer that exact question.
 
+#### <ins>Gradient Descent</ins>
+
+Now we come to the main question of machine learning and artificial intelligence, how can something "learn"? Or in a broader sense, what is learning holistically?
+
+Think back to how we learn something, we first try to annotate a concept with our own understanding of what it is, and most of the time, it is inaccurate. So what do we do with that inaccuracy? Yes, we correct them. In the first place, our concept of a thing is simply a remodeled version of reality. We see an apple, we categorize it as an apple due to it being red, with a roundish shape, and edible. But in reality, there is a lot more that we can say about that apple, for example, it is merely a clump of atoms being combined altogether, the chemical nature of the inside of the apple, and more. So you can't simply say that the apple you have in your mind is the exact apple you see in reality. It is merely a modeled version of what you see, what's in your mind isn't the reality itself, but a model after it. 
