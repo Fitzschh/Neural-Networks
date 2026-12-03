@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \qquad \quad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
@@ -983,10 +983,22 @@ Observe how this usually goes:
 At first epoch:
 
 $$
-60,000 \rightarrow MLP \rightarrow 60,000 \dot MLP's total \theta_new
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP's total \theta_{new}
 $$
 
 So in just first epoch, the network is already doing 60,000 parameter updates to the total parameter of a network.
 
 For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 10$ architecture for our MLP (Multilayer Perceptron). We should have a total of $(128 \times 784) + (64 \times 128) + (10 \times 64)$ weights in total for the two hidden layers and the output layer. Then also add $128 + 64 + 10$ bias in total, we should be getting a total of $109,386$ parameters updated in one image, and since we have 60,000 images to train the network with; it would be $60,000 \times $109,386$. And since we will be training it with 5 Epochs, the network is updating at $5 \times (60,000 \times $109,386)$.
+
+So at second epoch, we should be getting:
+
+$$
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP's total \theta_{new} + 1st Epoch updates
+$$
+
+So for 2nd epoch we should be getting:
+
+$$
+120,000 \times MLP's total \theta_{new}
+$$
 
