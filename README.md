@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
