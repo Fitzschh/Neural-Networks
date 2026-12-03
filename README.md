@@ -2,6 +2,8 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
+![Neural Networks](assets/neural-networks-heading.webpg)
+
 ## Overview
 
 
