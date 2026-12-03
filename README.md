@@ -881,3 +881,17 @@ Which can also be denoted as:
 $$
 \nabla L
 $$
+
+And since we pay respect to which parameter this combination of rate of change is from, denote the parameter as $theta$, we should get:
+
+$$
+\nabla_{\theta}L
+$$
+
+Where we can say that:
+
+$$
+\nabla_{\theta}L = \frac{\partial L}{\partial \theta}
+$$
+
+is just equally similar, just denoted differently. These are what gradients is, and which we will be using to update the information of the network.
