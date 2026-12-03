@@ -49,6 +49,7 @@ The project also encourages the use and need for low level implementations of se
      - [Cross-Entropy Loss](#cross-entropy-loss)
    - [Backpropagation](#backpropagation)
      - [Partial Derivatives](#partial-derivatives)
+     - [Gradient Descent](#gradient-descent)
 
 ## Chapter I
 
@@ -900,7 +901,7 @@ Since we have already established that learning is a relentless process of itera
 
 Consider this, we have $\theta$ as our parameter, and we have $\nabla_{\theta}L$ as the rate of change towards our loss with respect to parameter $\theta$. What we need is for $\theta$ to be updated and changed by how much it contributes to the loss $L$. But simply doing it directly would be too much, we must also introduce our first hyperparameter for this project.
 
-##### Hyperparameter - \eta
+##### Hyperparameter - $\eta$ The Learning Rate
 
 Since we have all this, the purpose of learning rate is simply to adjust at what rate should the network adjust? If we decided that $\eta = 1$ the network might learn too fast and simply just memorize the correct answers instead of learning how to generalize a concept. And if we decide that $\eta = 0.00000001$, the network might be too slow to learn and could potentially cost a lot of computing power by simply just learning something that could've been done with fewer iterations. So, hyperparameters are simply the parameters we need to adjust ourselves to see which hyperparameter the network performs best with this specific problem. There are more of these that will be introduced later on. 
 
