@@ -1052,3 +1052,18 @@ Take this graph for example:
 
 
 After reaching a certain epoch, the network's performance converged. And in theory, after forcing more epochs into the network; once convergence has already occurred, the network may be approaching overfitting afterwards.
+
+## Chapter III
+
+## Computational Analysis and Research Findings
+
+### <ins>Optimization Algorithms</ins>
+
+Notice earlier where we established that the network processes 60,000 sample images for training. There are several ways to do the processing with a few architectural tweaks.
+
+These are called **Optimization Algorithms**, where the network is optimized to perform relatively well or perform in a specific manner. These are used when you want your network to perform better and generalize highly complex systems or concepts. Some algorithms also optimizes the network for learning speed, or steadier or much stable performance. 
+
+So far we have established in our network that it processes 60,000 sample images, and reads each image one after another. And we will be introducing that baseline architecture as our first optimizer in this project.
+
+#### <ins>Stochastic Gradient Descent</ins>
+
