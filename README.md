@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \quad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
@@ -52,6 +52,8 @@ The project also encourages the use and need for low level implementations of se
    - [Backpropagation](#backpropagation)
      - [Partial Derivatives](#partial-derivatives)
      - [Gradient Descent](#gradient-descent)
+   - [The Entire Network](#the-entire-network)
+     - [Hyperparameter: Epoch](#hyperparameter:-epoch)
 
 ## Chapter I
 
@@ -972,7 +974,7 @@ The entire process is simply just forward propagation, where we propagate the in
 
 Notice that "per iteration" is mentioned, and if you recall, we also mentioned that there are more hyperparameters to be discussed. As such, we will be discussing the second hyperparameter to be introduced.
 
-#### <ins>Hyperparameter</ins> - <ins>Epoch</ins>
+#### <ins>Hyperparameter: Epoch</ins>
 
 Now the network can learn and adjust its parameters in one runtime, but is one runtime enough for a network to learn how to generalize a concept? As such, we introduce **epochs**. Where we will let the network run for several iterations and update itself relative to the inputs it receives. 
 
@@ -988,12 +990,12 @@ $$
 
 So in just first epoch, the network is already doing 60,000 parameter updates to the total parameter of a network.
 
-For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 10$ architecture for our MLP (Multilayer Perceptron). We should have a total of $(128 \times 784) + (64 \times 128) + (10 \times 64)$ weights in total for the two hidden layers and the output layer. Then also add $128 + 64 + 10$ bias in total, we should be getting a total of $109,386$ parameters updated in one image, and since we have 60,000 images to train the network with; it would be $60,000 \times $109,386$. And since we will be training it with 5 Epochs, the network is updating at $5 \times (60,000 \times $109,386)$.
+For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 10$ architecture for our MLP (Multilayer Perceptron). We should have a total of $(128 \times 784) + (64 \times 128) + (10 \times 64)$ weights in total for the two hidden layers and the output layer. Then also add $128 + 64 + 10$ bias in total, we should be getting a total of $109,386$ maximum parameters that can be updated in one image; notice that maximum is mentioned, since there are some neurons that could've been inactive with that input, so it is not guaranteed that all parameters will be updated. And since we have 60,000 images to train the network with, it would be $60,000 \times 109,386$. And since we will be training it with 5 Epochs, the network is updating at $5 \times (60,000 \times 109,386)$.
 
 So at second epoch, we should be getting:
 
 $$
-60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})} + {}^{1_{st}}Epoch_{updates}
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})} + {}^{1^{st}}Epoch_{updates}
 $$
 
 So for 2nd epoch we should be getting:
@@ -1001,4 +1003,32 @@ So for 2nd epoch we should be getting:
 $$
 120,000 \times MLP_{total(\theta_{new})}
 $$
+
+and so on...
+
+#### Accuracy
+
+Now earlier, we calculated inaccuracies of the network to trace which parameter is contributing to the loss. Now we calculate the accuracy of the network to determine how well it performs with sample images it hasn't been trained before. 
+
+In this project, we used 60,000 images to be used for training the network. Another 10,000 sample images will be used to test it; and this 10,000 images of handwritten digits is uniquely different than the trained 60,000 images. These sample images came from MNIST Handwritten Digits Dataset.
+
+Now to calculate accuracy, the approach is pretty straightforward.
+
+Instead of training the network, we only need it to predict or answer a digit from the image that it currently sees. So backpropagation and parameter update is unnecessary in this case. Instead, we train the network first with 60,000 images; save or store the updated or trained weights and biases into datasets, use that dataset to be the fixed weights and biases of a network that only performs forward propagation and gives a prediction or answer based on the input.
+
+In our code `neural-networks/evaluating_model`, it looks like this:
+
+```
+from model_io import load_model
+from training import predict
+from functions import image_to_vector
+
+input = image_to_vector("images/sample_image_no1.jpeg")
+
+M, b, M2, b2, OL, b3 = load_model("model3.2")
+
+pred, y = predict(M, b, input, M2, b2, OL, b3)
+print(f"Prediction: {pred}")
+print(f"Probabilities: {y}")
+```
 
