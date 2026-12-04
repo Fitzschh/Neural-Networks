@@ -1133,3 +1133,38 @@ for i in range(10):
 
 We can see that this architecture uses `for i in range()` - which is consistent with our definition of the stochastic gradient descent in which it processes each image one by one until every sample images has been successfully processed by the network.
 
+#### <ins>Mini-Batch Gradient Descent</ins>
+
+Now we arrive into one of the fundamental optimizer when it comes to efficient training and effective learning with our network. It is called the Mini-Batch Gradient Descent. Where it splits the entire dataset into smaller pieces or batches and trains each of them one after another. 
+
+In comparison to Stochastic Gradient Descent where the network processes each image of the dataset one by one until none is left. Mini-Batch Gradient Descent instead, creates small batches out of the 60,000 images we are using to train our network. Now we introduce another one of the hyperparameters along with the learning rate $\eta$ and the Epoch count. 
+
+##### Hyperparameter - Batch Size
+
+Suppose we have a batch size of 32, what happens next is that the original 60,000 sample images will be divided with 32 images per batch. 
+
+Therefore, we get:
+
+$$
+\test{total batches} = \frac{N}{B}
+$$
+
+Where $N$ is the total number of images in the dataset, while $B$ is the batch size:
+
+$$
+\test{total batches} = \frac{60,000}{32}
+$$
+$$
+\test{total batches} = 1,875
+$$
+
+So we should have a total of 1,875 batches serving as an input to the network instead of 60,000 individual inputs.
+
+Although there still is a problem though. Inside each of those batches, there is still 32 individual images to be processed, so in total; the network still processes 60,000 images in total. What actually changed? What we will be changing is the parameter updates. 
+
+In Stochastic Gradient Descent, we update each parameter for each image individually, supposing we have around 80,000 to 90,000 parameter updates for a single image; and we have 32 images being processed, the result would be 2,560,000 to 2,880,000 parameter updates in just 32 images. That takes a lot of computing power to calculate millions of calculations and updating them one by one. Especially in our time where efficiency is sought after, this is just a very painful and long process for training a network to learn, when our biological brain can do the same thing instantaneously. 
+
+So in order to make the calculations more efficient, instead of updating each individual parameters with each of their individual gradients per images. The network instead makes an average of the gradients and then use that average to update each parameter. As a result, instead of millions of parameter updates, it comes down to 80,000 to 90,000 of averaged gradients to be updated to each parameter in one batch.
+
+So the main formula is simply:
+
