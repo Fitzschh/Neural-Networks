@@ -56,6 +56,10 @@ The project also encourages the use and need for low level implementations of se
      - [Hyperparameter: Epoch](#hyperparameter-epoch)
      - [Accuracy](#accuracy)
      - [Convergence](#convergence)
+ - [Chapter III](#chapter-iii)
+  - [Computational Analysis and Research Findings](#computational-analysis-and-research-findings)
+    - [Optimization Algorithms](#optimization-algorithms)
+      - [Stochastic Gradient Descent](#stochastic-gradient-descent)
 
 ## Chapter I
 
@@ -1067,3 +1071,62 @@ So far we have established in our network that it processes 60,000 sample images
 
 #### <ins>Stochastic Gradient Descent</ins>
 
+Now to introduce our first optimizer, built by defining mathematical concepts step by step; the Stochastic Gradient Descent best describes a network where it processes each input one by one until the entire dataset has been fully processed. The same as what we have established earlier, where our network uses 60,000 sample images for training; but the network only processes one image at a time. 
+
+In our implementation, the process looks like this:
+
+From the commit [commit `c60594d`](https://github.com/Fitzschh/Neural-Networks/commits/c60594d) in `main.py`
+```
+from functions import image_to_vector, label_to_vector
+from training import train, predict
+from inputs import M, b, M2, b2, OL, b3, n, t2
+
+file = open("images/t10k-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/t10k-labels-idx1-ubyte", "rb")
+data = file2.read(8)
+
+
+images = []
+labels = []
+#Read images and labels
+for i in range(100):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+#Training
+for epoch in range(10):
+
+    for i in range(len(images)):
+
+        target = label_to_vector(labels[i])
+        print(target)
+        pixels = list(images[i])
+        inputs = []
+                
+        for pixel in pixels:
+            inputs.append(pixel / 255)
+
+        M, b, M2, b2, OL, b3 = train(M, b, inputs, M2, b2, OL, b3, target, labels[i], n, 1)
+
+#Prediction Only
+for i in range(10):
+    image = file.read(784)
+    label = file2.read(1)
+
+    label = label[0]
+    target = label_to_vector(label)
+    print(f"Actual label: {label}")
+    pixels = list(image)
+
+    inputs = []
+
+    for pixel in pixels:
+        inputs.append(pixel / 255)
+
+    predict(M, b, inputs, M2, b2, OL, b3)
+```
