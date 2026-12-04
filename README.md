@@ -2,7 +2,7 @@
 ## Mathematical Foundations, Implementation, and Computational Analysis
 ### Independent Computational Mathematics and Machine Learning Project
 
-$\qquad \qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
+$\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
 
 ## Overview
 
@@ -52,6 +52,10 @@ The project also encourages the use and need for low level implementations of se
    - [Backpropagation](#backpropagation)
      - [Partial Derivatives](#partial-derivatives)
      - [Gradient Descent](#gradient-descent)
+   - [The Entire Network](#the-entire-network)
+     - [Hyperparameter: Epoch](#hyperparameter-epoch)
+     - [Accuracy](#accuracy)
+     - [Convergence](#convergence)
 
 ## Chapter I
 
@@ -964,3 +968,87 @@ $$
 
 Now the parameter's value is increased instead, which is committed to our interpretation earlier, where the parameter is affecting the loss negatively, therefore the parameter is smaller than expected; as such, the network must adjust this parameter to increase to reduce the loss.
 
+### <ins>The Entire Network</ins>
+
+Now that we have established everything we need for the neural networks to be formed as a whole. The only thing left would be to assemble it. 
+
+The entire process is simply just forward propagation, where we propagate the information and data of the inputs, then we calculate the loss, do backpropagation to trace which parameters is affecting the loss and by how much; we then use that calculated loss and find the gradients of each parameters, then finally perform gradient descent to each parameter and update it per iteration.
+
+Notice that "per iteration" is mentioned, and if you recall, we also mentioned that there are more hyperparameters to be discussed. As such, we will be discussing the second hyperparameter to be introduced.
+
+#### <ins>Hyperparameter: Epoch</ins>
+
+Now the network can learn and adjust its parameters in one runtime, but is one runtime enough for a network to learn how to generalize a concept? As such, we introduce **epochs**. Where we will let the network run for several iterations and update itself relative to the inputs it receives. 
+
+To understand, in our MNIST Handwritten Digits MLP (Multilayer Perceptron), we will be using 60,000 worth of sample images for training the network. The network will be learning 60,000 images in one runtime. For reference, one image is an input of 28 by 28 pixels, with our architecture; we flatten this into a 784 feature vector. So the network sees an image, adjust the parameters based on this image and its labels, then another image goes in, and performs the same process for each images; which, will be done for each of the 60,000 sample images we will be using to train our network. So what is an epoch? An epoch is basically by how many iterations should the network run. We have established that the network will be learning a total of 60,000 images for our project, this will be considered as one iteration; so if we say we will be running the network for 5 Epochs, then it would be repeating 60,000 images worth of training 5 times.
+
+Observe how this usually goes:
+
+At first epoch:
+
+$$
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})}
+$$
+
+So in just first epoch, the network is already doing 60,000 parameter updates to the total parameter of a network.
+
+For reference, since we have a $784 \rightarrow 128 \rightarrow 64 \rightarrow 10$ architecture for our MLP (Multilayer Perceptron). We should have a total of $(128 \times 784) + (64 \times 128) + (10 \times 64)$ weights in total for the two hidden layers and the output layer. Then also add $128 + 64 + 10$ bias in total, we should be getting a total of $109,386$ maximum parameters that can be updated in one image; notice that maximum is mentioned, since there are some neurons that could've been inactive with that input, so it is not guaranteed that all parameters will be updated. And since we have 60,000 images to train the network with, it would be $60,000 \times 109,386$. And since we will be training it with 5 Epochs, the network is updating at $5 \times (60,000 \times 109,386)$.
+
+So at second epoch, we should be getting:
+
+$$
+60,000 \rightarrow MLP \rightarrow 60,000 \times MLP_{total(\theta_{new})} + {}^{1^{st}}Epoch_{updates}
+$$
+
+So for 2nd epoch we should be getting:
+
+$$
+120,000 \times MLP_{total(\theta_{new})}
+$$
+
+and so on...
+
+#### Accuracy
+
+Now earlier, we calculated inaccuracies of the network to trace which parameter is contributing to the loss. Now we calculate the accuracy of the network to determine how well it performs with sample images it hasn't been trained before. 
+
+In this project, we used 60,000 images to be used for training the network. Another 10,000 sample images will be used to test it; and this 10,000 images of handwritten digits is uniquely different than the trained 60,000 images. These sample images came from MNIST Handwritten Digits Dataset.
+
+Now to calculate accuracy, the approach is pretty straightforward.
+
+Instead of training the network, we only need it to predict or answer a digit from the image that it currently sees. So backpropagation and parameter update is unnecessary in this case. Instead, we train the network first with 60,000 images; save or store the updated or trained weights and biases into datasets, use that dataset to be the fixed weights and biases of a network that only performs forward propagation and gives a prediction or answer based on the input.
+
+In our code `neural-networks/evaluating_model.py`, it looks like this:
+
+```
+from model_io import load_model
+from training import predict
+from functions import image_to_vector
+
+input = image_to_vector("images/sample_image_no1.jpeg")
+
+M, b, M2, b2, OL, b3 = load_model("model3.2")
+
+pred, y = predict(M, b, input, M2, b2, OL, b3)
+print(f"Prediction: {pred}")
+print(f"Probabilities: {y}")
+```
+
+We get the accuracy through the formula:
+
+$$
+Accuracy = \frac{correct \quad predictions}{total \quad number \quad of \quad images} \times 100 \%
+$$
+
+#### <ins>Convergence</ins>
+
+Since we mentioned epoch as one of our hyperparameters, we might assume that more training or iterations would give us better results. In fact, this is completely inaccurate; there is a concept in machine learning called **overfitting** where the network performs worse with examples that it haven't seen before. Why is that? when you overtrain a network, the network simply just adjusts its parameters to only recognize or memorize the materials it has been trained on, which results to a network that isn't able to perform relatively well with newer examples. 
+
+As such, when we try to train the network with high values of epochs such as: 500 Epochs, 700 Epochs, or even 1000 Epochs. A possibility of overfitting should be expected. But before that, there is an area where the network simply just reaches its limitations. This is called **convergence** where the network's performance steadily stabilizes at one point for several epochs.
+
+Take this graph for example:
+
+![200 Epoch vs Accuracy](graphs/Epoch_vs_Accuracy_20_to_200.png)
+
+
+After reaching a certain epoch, the network's performance converged. And in theory, after forcing more epochs into the network; once convergence has already occurred, the network may be approaching overfitting afterwards.
