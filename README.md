@@ -1146,16 +1146,16 @@ Suppose we have a batch size of 32, what happens next is that the original 60,00
 Therefore, we get:
 
 $$
-\test{total batches} = \frac{N}{B}
+\text{total batches} = \frac{N}{B}
 $$
 
 Where $N$ is the total number of images in the dataset, while $B$ is the batch size:
 
 $$
-\test{total batches} = \frac{60,000}{32}
+\text{total batches} = \frac{60,000}{32}
 $$
 $$
-\test{total batches} = 1,875
+\text{total batches} = 1,875
 $$
 
 So we should have a total of 1,875 batches serving as an input to the network instead of 60,000 individual inputs.
@@ -1168,3 +1168,20 @@ So in order to make the calculations more efficient, instead of updating each in
 
 So the main formula is simply:
 
+$$
+ḡ = \frac{\sum_{i=1}^Bg_i}{B}
+$$
+
+Where the batch size is represented as $B$, indicating how many images is inside a single batch. While $g$ indicates which gradient it is and at which index $i$. 
+
+So you can also denote the gradient as:
+
+$$
+ḡ_{\theta}_i = \nabla L
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or 
+
+$$
+ḡ_{\theta}_i = \frac{\partial L}{\partial \theta}
+$$
