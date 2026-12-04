@@ -55,6 +55,7 @@ The project also encourages the use and need for low level implementations of se
    - [The Entire Network](#the-entire-network)
      - [Hyperparameter: Epoch](#hyperparameter-epoch)
      - [Accuracy](#accuracy)
+     - [Convergence](#convergence)
 
 ## Chapter I
 
@@ -1036,15 +1037,18 @@ print(f"Probabilities: {y}")
 We get the accuracy through the formula:
 
 $$
-**Accuracy** = \frac{correct predictions}{total number of images} \times 100 \%
+Accuracy = \frac{correct \quad predictions}{total \quad number \quad of \quad images} \times 100 \%
 $$
 
-#### Convergence
+#### <ins>Convergence</ins>
 
-Since we mentioned epoch as one of our hyperparameters, we can most certainly assume that more training or iterations would give us better results. In fact, this is completely inaccurate; there is a concept in machine learning called **overfitting** where the network performs worse with examples that it haven't seen before. Why is that? when you overtrain a network, the network simply just adjusts its parameters to only recognize or memorize the materials it has been trained on, which results to a network that isn't able to perform relatively well with newer examples. 
+Since we mentioned epoch as one of our hyperparameters, we might assume that more training or iterations would give us better results. In fact, this is completely inaccurate; there is a concept in machine learning called **overfitting** where the network performs worse with examples that it haven't seen before. Why is that? when you overtrain a network, the network simply just adjusts its parameters to only recognize or memorize the materials it has been trained on, which results to a network that isn't able to perform relatively well with newer examples. 
 
 As such, when we try to train the network with high values of epochs such as: 500 Epochs, 700 Epochs, or even 1000 Epochs. A possibility of overfitting should be expected. But before that, there is an area where the network simply just reaches its limitations. This is called **convergence** where the network's performance steadily stabilizes at one point for several epochs.
 
 Take this graph for example:
 
 ![200 Epoch vs Accuracy](graphs/Epoch_vs_Accuracy_20_to_200.png)
+
+
+After reaching a certain epoch, the network's performance converged. And in theory, after forcing more epochs into the network; once convergence has already occurred, the network may be approaching overfitting afterwards.
