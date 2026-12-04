@@ -1016,7 +1016,7 @@ Now to calculate accuracy, the approach is pretty straightforward.
 
 Instead of training the network, we only need it to predict or answer a digit from the image that it currently sees. So backpropagation and parameter update is unnecessary in this case. Instead, we train the network first with 60,000 images; save or store the updated or trained weights and biases into datasets, use that dataset to be the fixed weights and biases of a network that only performs forward propagation and gives a prediction or answer based on the input.
 
-In our code `neural-networks/evaluating_model`, it looks like this:
+In our code `neural-networks/evaluating_model.py`, it looks like this:
 
 ```
 from model_io import load_model
@@ -1031,4 +1031,11 @@ pred, y = predict(M, b, input, M2, b2, OL, b3)
 print(f"Prediction: {pred}")
 print(f"Probabilities: {y}")
 ```
+
+We get the accuracy through the formula:
+
+$$
+Accuracy(%) = frac{correct predictions}{total number of images} \times 100
+$$
+
 
