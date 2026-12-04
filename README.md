@@ -1177,11 +1177,11 @@ Where the batch size is represented as $B$, indicating how many images is inside
 So you can also denote the gradient as:
 
 $$
-ḡ_{\theta}_i = \nabla L
+ḡ{\theta}_i = \nabla L
 $$
 
 $\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or 
 
 $$
-ḡ_{\theta}_i = \frac{\partial L}{\partial \theta}
+ḡ{\theta}_i = \frac{\partial L}{\partial \theta}
 $$
