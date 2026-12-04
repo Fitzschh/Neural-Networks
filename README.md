@@ -53,7 +53,8 @@ The project also encourages the use and need for low level implementations of se
      - [Partial Derivatives](#partial-derivatives)
      - [Gradient Descent](#gradient-descent)
    - [The Entire Network](#the-entire-network)
-     - [Hyperparameter: Epoch](#hyperparameter:-epoch)
+     - [Hyperparameter: Epoch](#hyperparameter:epoch)
+     - [Accuracy](#accuracy)
 
 ## Chapter I
 
@@ -1035,7 +1036,7 @@ print(f"Probabilities: {y}")
 We get the accuracy through the formula:
 
 $$
-Accuracy(%) = frac{correct predictions}{total number of images} \times 100
+Accuracy = frac{correct predictions}{total number of images} \times 100 \percent
 $$
 
 
