@@ -1075,7 +1075,7 @@ Now to introduce our first optimizer, built by defining mathematical concepts st
 
 In our implementation, the process looks like this:
 
-From the commit [commit `c60594d`](https://github.com/Fitzschh/Neural-Networks/commits/c60594d) in `main.py`
+From [commit `c60594d`](https://github.com/Fitzschh/Neural-Networks/commits/c60594d) in `main.py`
 ```
 from functions import image_to_vector, label_to_vector
 from training import train, predict
@@ -1130,3 +1130,6 @@ for i in range(10):
 
     predict(M, b, inputs, M2, b2, OL, b3)
 ```
+
+We can see that this architecture uses `for i in range()` - which is consistent with our definition of the stochastic gradient descent in which it processes each image one by one until every sample images has been successfully processed by the network.
+
