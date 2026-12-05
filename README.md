@@ -1397,4 +1397,14 @@ Now we introduce another optimizer, which is; directly related to the earlier op
 
 Now instead of blindly updating the network with the current gradients available; the network learns how to adjust the parameters based on the previous update in parameter and with the current gradient. 
 
+With plain SGD, it only updates using only the current gradient:
 
+$$
+\theta_{new} = \theta_{old} - \etag_i
+$$
+
+or with Mini-Batch Gradient Descent:
+
+$$
+\theta_{new} = \theta_{old} - \etaḡ
+$$
