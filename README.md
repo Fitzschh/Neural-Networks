@@ -1400,7 +1400,7 @@ Now instead of blindly updating the network with the current gradients available
 With plain SGD, it only updates using only the current gradient:
 
 $$
-\theta_{new} = \theta_{old} - \etag_i
+\theta_{new} = \theta_{old} - \eta g_i
 $$
 
 or with Mini-Batch Gradient Descent:
@@ -1408,3 +1408,30 @@ or with Mini-Batch Gradient Descent:
 $$
 \theta_{new} = \theta_{old} - \etaḡ
 $$
+
+If the gradient is:
+
+$$
+ḡ = 0.4
+$$
+
+then Stochastic Gradient Descent or Mini-Batch Gradient Descent moves in the negative direction:
+
+$$
+\theta_{t+1} = \theta_{t} - \eta(0.4)
+$$
+
+If the next batch gives:
+
+$$
+ḡ_{t+1} = -0.3
+$$
+
+It immediately moves or changes to a different direction:
+
+$$
+\theta_{t+2} = \theta_{t+1} - \eta(-0.3)
+$$
+
+So the update direction can flip back and forth from batch to batch.
+
