@@ -1072,7 +1072,7 @@ So far we have established in our network that it processes 60,000 sample images
 
 #### <ins>Stochastic Gradient Descent</ins>
 
-Now to introduce our first optimizer, built by defining mathematical concepts step by step; the Stochastic Gradient Descent best describes a network where it processes each input one by one until the entire dataset has been fully processed. The same as what we have established earlier, where our network uses 60,000 sample images for training; but the network only processes one image at a time. 
+Now to introduce our first optimizer, built by defining mathematical concepts step by step; the Stochastic Gradient Descent or SGD best describes a network where it processes each input one by one until the entire dataset has been fully processed. The same as what we have established earlier, where our network uses 60,000 sample images for training; but the network only processes one image at a time. 
 
 In our implementation, the process looks like this:
 
@@ -1388,5 +1388,13 @@ print(f"Accuracy: {accuracy}%")
 ```
 
 Now, instead of updating each parameter image by image; the network can update multiple images at once and enhance the network's capability to generalize a concept rather than memorize it.
+
+A subtle note for Stochastic Gradient Descent, is that it can be categorized as a Mini-Batch Gradient Descent; only with a batch size of 1.
+
+#### <ins>SGD with Momentum</ins>
+
+Now we introduce another optimizer, which is; directly related to the earlier optimizer we have established earlier. In Stochastic Gradient Descent or Mini-Batch Gradient Descent, the parameter updates heavily relies with the existing gradient for each parameter. Basically, it doesn't give regard to what was updated earlier, and by how much it was updated.
+
+Now instead of blindly updating the network with the current gradients available; the network learns how to adjust the parameters based on the previous update in parameter and with the current gradient. 
 
 
