@@ -61,6 +61,7 @@ The project also encourages the use and need for low level implementations of se
     - [Optimization Algorithms](#optimization-algorithms)
       - [Stochastic Gradient Descent](#stochastic-gradient-descent)
       - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
+      - [SGD with Momentum](#sgd-with-momentum)
 
 ## Chapter I
 
