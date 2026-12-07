@@ -1841,8 +1841,12 @@ $$
 $\qquad \qquad \qquad \qquad$ then:
 
 $$
-S - \beta S \\
-S = 1 + \beta + \beta^2 + \beta^3 + \dots \\ 
+S - \beta S
+$$
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+$$
 \beta S = \beta + \beta^2 + \beta^3 + \dots 
 $$
 $$
@@ -1858,8 +1862,24 @@ $$
 Since:
 
 $$
-v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots) \\
+v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots)
+$$
+$$
 v_t g(S) \\
+$$
+$$
 v_t = g(\frac{1}{1 - \beta})
+$$
+$$
 v_t = \frac{g}{1 - \beta}
 $$
+
+So for $\beta = 0.9$:
+
+$$
+v_t = \frac{g}{1 - 0.9} \Rightarrow v_t = \frac{g}{0.1}
+$$
+$$
+v_t = 10(\frac{g}{0.1})
+$$
+v_t = 10g
