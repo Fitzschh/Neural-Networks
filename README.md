@@ -1782,3 +1782,15 @@ $$
 0.01(10g) = 0.1g
 $$
 
+Now the effective step scale becomes much closer to the old SGD.
+
+This is the clean theoretical explanation for what you observed experimentally. And that also explains why $\beta$ and $\eta$ cannot really be tuned independently.
+
+A larger:
+
+$$
+\beta
+$$
+
+means longer memory and potentially larger accumulated velocity. So the learning rate has to reflect that.
+
