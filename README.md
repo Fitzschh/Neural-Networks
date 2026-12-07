@@ -1580,12 +1580,33 @@ That is the mechanism behind the smoothing effect. If a gradient component keeps
 
 This is why we often summarize Momentum as doing two things:
 
-<div class="boxed" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
-  accelerate consistent directions.
-</div>   
+$$
+\text{accelerate consistent directions
+$$
 
 $\qquad \qquad \qquad \qquad$ and
 
+$$
+\text{dampen oscillating directions
+$$
 
+Now we can derive why this happens:
 
+Start with:
+
+$$
+v_t  \beta v_{t-1} + g_t
+$$
+
+While:
+
+$$
+v_{t-1} = \beta v_{t-2} + g_{t-1}
+$$
+
+Substitute:
+
+$$
+v_t = \beta(\beta v_{t-2} + g_{t-1}) + g_t
+$$
 
