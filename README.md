@@ -1842,7 +1842,24 @@ $\qquad \qquad \qquad \qquad$ then:
 
 $$
 S - \beta S \\
-S = 1 + \beta + \beta^2 + \beta^3 + \dots
-\beta S = \beta + \beta^2 + \beta^3 + \dots
+S = 1 + \beta + \beta^2 + \beta^3 + \dots \\ 
+\beta S = \beta + \beta^2 + \beta^3 + \dots 
+$$
+$$
+S - \beta S = 1 \Rightarrow S(1 - \beta) = 1
 $$
 
+So:
+
+$$
+S = \frac{1}{1 - \beta} $\qquad \qquad \qquad \qquad$ \text{if} $|\beta| < 1$ 
+$$
+
+Since:
+
+$$
+v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots) \\
+v_t g(S) \\
+v_t = g(\frac{1}{1 - \beta})
+v_t = \frac{g}{1 - \beta}
+$$
