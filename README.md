@@ -1720,3 +1720,18 @@ $$
 v_t \approx g(1 + \beta + \beta^2 + \dots)
 $$
 
+For:
+
+|\beta| < 1
+
+$\qquad \qquad \qquad \qquad$ the geometric series sums to:
+
+$$
+\frac{1}{1 - \beta}
+$$
+
+For:
+
+$$
+\beta = 0.9
+$$
