@@ -1794,3 +1794,22 @@ $$
 
 means longer memory and potentially larger accumulated velocity. So the learning rate has to reflect that.
 
+Now to prove how $v_t \approx \frac{1}{1 - \beta}$ formed using Maclaurin Series.
+
+We start with:
+
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
+since we have:
+
+$$
+v_t = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \beta^3 g_{t-3} + \dots
+$$
+
+Suppose $g_t$ is constant:
+
+$$
+g_t \approx g
+$$
