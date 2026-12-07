@@ -1754,8 +1754,31 @@ $$
 \eta = 0.1
 $$
 
-then:
+$\qquad \qquad \qquad \qquad$ then:
 
 $$
 \theta_{t+1} = \theta_t - 1.0g
 $$
+
+Compare that to plain SGD:
+
+$$
+\theta_{t+1} = \theta_t - 0.1g
+$$
+
+So the Momentum version could become roughly ten times more aggressive under sustained gradients.
+
+That is exactly why the old learning rate caused exploding logits and overflow.
+
+Once you reduced the learning rate to around:
+
+$$
+0.01,
+$$
+
+then:
+
+$$
+0.01(10g) = 0.1g
+$$
+
