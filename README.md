@@ -1681,3 +1681,42 @@ $$
 $$
 
 So older gradients still matter, but their influence fades. That is what gives Momentum memory.
+
+Now connect this to the instability observed.
+
+Suppose that:
+
+$$
+\beta = 0.9
+$$
+
+and initially kept:
+
+$$
+\eta \approx 0.1
+$$
+
+If the gradients stay roughly constant:
+
+$$
+g_t = g
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+v_t
+$$
+
+approaches the geometric series:
+
+$$
+g + \beta g + \beta^2 g + ...
+$$
+
+Factor out g:
+
+$$
+v_t \approx g(1 + \beta + \beta^2 + \dots)
+$$
+
