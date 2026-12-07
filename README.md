@@ -1735,3 +1735,27 @@ For:
 $$
 \beta = 0.9
 $$
+
+that becomes:
+
+$$
+v_t \approx \frac{g}{0.1} = 10g
+$$
+
+So your update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta(10g)
+$$
+
+If:
+
+$$
+\eta = 0.1
+$$
+
+then:
+
+$$
+\theta_{t+1} = \theta_t - 1.0g
+$$
