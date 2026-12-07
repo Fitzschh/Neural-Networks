@@ -1495,3 +1495,29 @@ $\qquad \qquad \qquad \qquad$ so:
 $$
 v_1 = 1
 $$
+
+Now proceed with the next gradient:
+
+$$
+g_2 = 1.5
+
+Then:
+
+$$
+v_2 = 0.9(1) + 1.5
+v_2 = 2.4
+$$
+
+We then get a new increase in velocity on the same direction, which is on the positive side.
+
+Now suppose we go further with $g_3 = 1$.
+
+Then:
+
+$$
+v_3 = 0.9(2.4) + 1
+v_3 = 3.16
+$$
+
+
+
