@@ -1446,16 +1446,16 @@ $$
 v_t = \beta v_{t - 1} + g_t
 $$
 
-Then the parameter update becomes:
+$\qquad \qquad \qquad \qquad$ Then the parameter update becomes:
 
 $$
 \theta_{t+1} = \theta_t - \eta v_t
 $$
 
-The key term is:
+$\qquad \qquad \qquad \qquad$ The key term is:
 
 $$
 \beta v_{t-1}
 $$
 
-That is the memory.
+$\qquad \qquad \qquad \qquad$ That is the memory.
