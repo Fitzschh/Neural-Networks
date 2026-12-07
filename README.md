@@ -1882,4 +1882,64 @@ $$
 $$
 v_t = 10(\frac{g}{0.1})
 $$
+$$
 v_t = 10g
+$$
+
+Using Maclaurin Series:
+
+Consider the function:
+
+$$
+f(x) = \frac{1}{1 - x}. $\qquad \qquad \qquad \qquad$ \text{where} $x = 0$
+$$
+
+General form:
+
+$$
+f(x) = f(0) + f'(0)x + \frac{f''(0)}{2!}x^2 + \frac{f'''(0)}{3!}x^3 + \cdots
+$$
+Let:
+$$
+f(x) = (1 - x)^{-1}
+$$
+$$
+f(0) = 1
+$$
+$$
+f'(x) = (1 - x)^{-2}
+$$
+$$
+f'(0) = 1
+$$
+$$
+f''(x) = 2(1 - x)^{-3}
+$$
+$$
+f''(0) = 2
+$$
+
+Since the Maclauring coefficient is:
+
+$$
+\frac{f''(0)}{2!} = \frac{2}{2} = 1
+$$
+
+$\qquad \qquad \qquad \qquad$ as such,
+
+f''(0) = 2
+
+Then continue with $f'''(x)$:
+
+$$
+f'''(x) = 6(1 - x)^{-4}
+$$
+$$
+f'''(0) = 6
+$$
+
+$\qquad \qquad \qquad \qquad$ and:
+
+$$
+\frac{f'''(0)}{3!} = \frac{6}{6} = 1
+$$
