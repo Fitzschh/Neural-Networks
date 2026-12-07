@@ -56,6 +56,12 @@ The project also encourages the use and need for low level implementations of se
      - [Hyperparameter: Epoch](#hyperparameter-epoch)
      - [Accuracy](#accuracy)
      - [Convergence](#convergence)
+ - [Chapter III](#chapter-iii)
+  - [Computational Analysis and Research Findings](#computational-analysis-and-research-findings)
+    - [Optimization Algorithms](#optimization-algorithms)
+      - [Stochastic Gradient Descent](#stochastic-gradient-descent)
+      - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
+      - [SGD with Momentum](#sgd-with-momentum)
 
 ## Chapter I
 
@@ -1052,3 +1058,907 @@ Take this graph for example:
 
 
 After reaching a certain epoch, the network's performance converged. And in theory, after forcing more epochs into the network; once convergence has already occurred, the network may be approaching overfitting afterwards.
+
+## Chapter III
+
+## Computational Analysis and Research Findings
+
+### <ins>Optimization Algorithms</ins>
+
+Notice earlier where we established that the network processes 60,000 sample images for training. There are several ways to do the processing with a few architectural tweaks.
+
+These are called **Optimization Algorithms**, where the network is optimized to perform relatively well or perform in a specific manner. These are used when you want your network to perform better and generalize highly complex systems or concepts. Some algorithms also optimizes the network for learning speed, or steadier or much stable performance. 
+
+So far we have established in our network that it processes 60,000 sample images, and reads each image one after another. And we will be introducing that baseline architecture as our first optimizer in this project.
+
+#### <ins>Stochastic Gradient Descent</ins>
+
+Now to introduce our first optimizer, built by defining mathematical concepts step by step; the Stochastic Gradient Descent or SGD best describes a network where it processes each input one by one until the entire dataset has been fully processed. The same as what we have established earlier, where our network uses 60,000 sample images for training; but the network only processes one image at a time. 
+
+In our implementation, the process looks like this:
+
+From [commit `c60594d`](https://github.com/Fitzschh/Neural-Networks/commits/c60594d) in `main.py`
+```
+from functions import image_to_vector, label_to_vector
+from training import train, predict
+from inputs import M, b, M2, b2, OL, b3, n, t2
+
+file = open("images/t10k-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/t10k-labels-idx1-ubyte", "rb")
+data = file2.read(8)
+
+
+images = []
+labels = []
+#Read images and labels
+for i in range(100):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+#Training
+for epoch in range(10):
+
+    for i in range(len(images)):
+
+        target = label_to_vector(labels[i])
+        print(target)
+        pixels = list(images[i])
+        inputs = []
+                
+        for pixel in pixels:
+            inputs.append(pixel / 255)
+
+        M, b, M2, b2, OL, b3 = train(M, b, inputs, M2, b2, OL, b3, target, labels[i], n, 1)
+
+#Prediction Only
+for i in range(10):
+    image = file.read(784)
+    label = file2.read(1)
+
+    label = label[0]
+    target = label_to_vector(label)
+    print(f"Actual label: {label}")
+    pixels = list(image)
+
+    inputs = []
+
+    for pixel in pixels:
+        inputs.append(pixel / 255)
+
+    predict(M, b, inputs, M2, b2, OL, b3)
+```
+
+We can see that this architecture uses `for i in range()` - which is consistent with our definition of the stochastic gradient descent in which it processes each image one by one until every sample images has been successfully processed by the network.
+
+#### <ins>Mini-Batch Gradient Descent</ins>
+
+Now we arrive into one of the fundamental optimizer when it comes to efficient training and effective learning with our network. It is called the Mini-Batch Gradient Descent. Where it splits the entire dataset into smaller pieces or batches and trains each of them one after another. 
+
+In comparison to Stochastic Gradient Descent where the network processes each image of the dataset one by one until none is left. Mini-Batch Gradient Descent instead, creates small batches out of the 60,000 images we are using to train our network. Now we introduce another one of the hyperparameters along with the learning rate $\eta$ and the Epoch count. 
+
+##### <ins>Hyperparameter</ins> - <ins>Batch Size</ins>
+
+Suppose we have a batch size of 32, what happens next is that the original 60,000 sample images will be divided with 32 images per batch. 
+
+Therefore, we get:
+
+$$
+\text{total batches} = \frac{N}{B}
+$$
+
+Where $N$ is the total number of images in the dataset, while $B$ is the batch size:
+
+$$
+\text{total batches} = \frac{60,000}{32}
+$$
+$$
+\text{total batches} = 1,875
+$$
+
+So we should have a total of 1,875 batches serving as an input to the network instead of 60,000 individual inputs.
+
+Although there still is a problem though. Inside each of those batches, there is still 32 individual images to be processed, so in total; the network still processes 60,000 images in total. What actually changed? What we will be changing is the parameter updates. 
+
+In Stochastic Gradient Descent, we update each parameter for each image individually, supposing we have around 80,000 to 90,000 parameter updates for a single image; and we have 32 images being processed, the result would be 2,560,000 to 2,880,000 parameter updates in just 32 images. That takes a lot of computing power to calculate millions of calculations and updating them one by one. Especially in our time where efficiency is sought after, this is just a very painful and long process for training a network to learn, when our biological brain can do the same thing instantaneously. 
+
+So in order to make the calculations more efficient, instead of updating each individual parameters with each of their individual gradients per images. The network instead makes an average of the gradients and then use that average to update each parameter. As a result, instead of millions of parameter updates, it comes down to 80,000 to 90,000 of averaged gradients to be updated to each parameter in one batch.
+
+So the main formula is simply:
+
+$$
+ḡ = \frac{\sum_{i=1}^Bg_i}{B}
+$$
+
+Where the batch size is represented as $B$, indicating how many images is inside a single batch. While $g$ indicates which gradient it is and at which index $i$. 
+
+So you can also denote the gradient as:
+
+$$
+ḡ{\theta}_i = \nabla L
+$$
+
+$\qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad \qquad$ or 
+
+$$
+ḡ{\theta}_i = \frac{\partial L}{\partial \theta}
+$$
+
+Now we can get averaged gradients for each parameters in a single batch; as an example, if we have a batch size of 32 images in a single batch, it means the gradient of a parameter is averaged into one gradient, which will be used to update that specific parameter for all 32 images through gradient descent. So instead of 32 individual calculation for parameter updates, we get one calculation update for all 32 images.
+
+For reference,
+
+On [commit `92d497c`](https://github.com/Fitzschh/Neural-Networks/commits/92d497c) in `experiment.py`.
+
+```
+from functions import image_to_vector, label_to_vector
+from training import train, predict, batch_gradient, batch_descent
+from inputs import M, b, M2, b2, OL, b3, n, t2
+import matplotlib.pyplot as plt
+import time
+import random
+
+random.seed(42)
+
+file = open("images/train-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/train-labels-idx1-ubyte", "rb")
+data2 = file2.read(8)
+
+file3 = open("images/t10k-images-idx3-ubyte", "rb")
+data3 = file3.read(16)
+
+file4 = open("images/t10k-labels-idx1-ubyte", "rb")
+data4 = file4.read(8)
+
+images = []
+labels = []
+epochs = []
+avg_loss = []
+accuracy_list = []
+training_times = []
+
+training_images = 1000
+batch_size = 32
+
+for j in range(training_images):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+
+n = 0.01
+
+training_start = time.perf_counter()
+
+for epoch in range(10):
+
+    total_loss = 0
+
+    #Shuffling images and labels
+    indices = list(range(len(images)))
+
+    random.shuffle(indices)
+
+    for start in range(0, len(images), batch_size):
+
+        batch_indices = indices[start:start + batch_size]
+
+        W_gradient_list = []
+        b_gradient_list = []
+        W2_gradient_list = []
+        b2_gradient_list = []
+        OL_gradient_list = []
+        b3_gradient_list = []
+
+        for i in batch_indices:
+
+            target = label_to_vector(labels[i])
+            #print(target)
+            pixels = list(images[i])
+            inputs = []
+                    
+            for pixel in pixels:
+                inputs.append(pixel / 255)
+
+            dLdW, dLdb, dLdW2, dLdb2, dLdOL, dLdb3, loss = batch_gradient(M, b, M2, b2, OL, b3, inputs, labels[i], target, 1)
+            total_loss += loss
+            W_gradient_list.append(dLdW)
+            b_gradient_list.append(dLdb)
+            W2_gradient_list.append(dLdW2)
+            b2_gradient_list.append(dLdb2)
+            OL_gradient_list.append(dLdOL)
+            b3_gradient_list.append(dLdb3)
+
+        #Averaging the gradients of W
+        avg_gradient_W = []
+
+        for row in range(128):
+
+            avg_row = []
+
+            for col in range(784):
+
+                gradient_sum = 0
+
+                for g in W_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(W_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_W.append(avg_row)
+
+        #Averaging the gradients of b
+        avg_gradient_b = [sum(g[i] for g in b_gradient_list) / len(b_gradient_list) for i in range(128)]
+
+        avg_gradient_W2 = []
+
+        for row in range(64):
+
+            avg_row = []
+
+            for col in range(128):
+
+                gradient_sum = 0
+
+                for g in W2_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(W2_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_W2.append(avg_row)
+
+        avg_gradient_b2 = [sum(g[i] for g in b2_gradient_list) / len(b2_gradient_list) for i in range(64)]
+
+        avg_gradient_OL = []
+
+        for row in range(10):
+            
+            avg_row = []
+
+            for col in range(64):
+
+                gradient_sum = 0
+
+                for g in OL_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(OL_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_OL.append(avg_row)
+
+        avg_gradient_b3 = [sum(g[i] for g in b3_gradient_list) / len(b3_gradient_list) for i in range(10)]
+
+        #Updating weights and biases
+        M, b, M2, b2, OL, b3 = batch_descent(M, b, M2, b2, OL, b3, avg_gradient_W, avg_gradient_b, avg_gradient_W2, avg_gradient_b2, avg_gradient_OL, avg_gradient_b3, n)
+
+    n = n * 0.95
+
+    average_loss = total_loss / len(images)
+
+    print(f"Epoch {epoch + 1} --- Average Loss: {average_loss}")
+    avg_loss.append(average_loss)
+    epochs.append(epoch + 1)
+
+training_time = time.perf_counter() - training_start
+training_times.append(training_time)
+
+print(f"Training time for {training_images} images: {training_time:.2f} seconds")
+
+correct_pred = []
+#Prediction Only
+num_of_images = 10000
+
+file3.seek(16)
+file4.seek(8)
+
+for i in range(num_of_images):
+    image = file3.read(784)
+    label = file4.read(1)
+
+    label = label[0]
+    target = label_to_vector(label)
+    #print(f"Actual label: {label}")
+    pixels = list(image)
+
+    inputs = []
+
+    for pixel in pixels:
+        inputs.append(pixel / 255)
+
+    p = predict(M, b, inputs, M2, b2, OL, b3)
+    if p == label:
+        correct_pred.append(1)
+
+accuracy = (sum(correct_pred) / num_of_images) * 100
+accuracy_list.append(accuracy)
+print(f"Accuracy: {accuracy}%")
+```
+
+Now, instead of updating each parameter image by image; the network can update multiple images at once and enhance the network's capability to generalize a concept rather than memorize it.
+
+A subtle note for Stochastic Gradient Descent, is that it can be categorized as a Mini-Batch Gradient Descent; only with a batch size of 1.
+
+#### <ins>SGD with Momentum</ins>
+
+Now we introduce another optimizer, which is; directly related to the earlier optimizer we have established earlier. In Stochastic Gradient Descent or Mini-Batch Gradient Descent, the parameter updates heavily relies with the existing gradient for each parameter. Basically, it doesn't give regard to what was updated earlier, and by how much it was updated.
+
+Now instead of blindly updating the network with the current gradients available; the network learns how to adjust the parameters based on the previous update in parameter and with the current gradient. 
+
+With plain SGD, it only updates using only the current gradient:
+
+$$
+\theta_{new} = \theta_{old} - \eta g_i
+$$
+
+or with Mini-Batch Gradient Descent:
+
+$$
+\theta_{new} = \theta_{old} - \etaḡ
+$$
+
+If the gradient is:
+
+$$
+ḡ = 0.4
+$$
+
+then Stochastic Gradient Descent or Mini-Batch Gradient Descent moves in the negative direction:
+
+$$
+\theta_{t+1} = \theta_{t} - \eta(0.4)
+$$
+
+If the next batch gives:
+
+$$
+ḡ_{t+1} = -0.3
+$$
+
+It immediately moves or changes to a different direction:
+
+$$
+\theta_{t+2} = \theta_{t+1} - \eta(-0.3)
+$$
+
+So the update direction can flip back and forth from batch to batch.
+
+This is where Momentum is essential.
+
+Momentum introduces a new variable, which is $v_t$. You can think of $v_t$ as a running velocity. So, instead of moving according to the current gradient only. The network learns to move according to the current gradient, but also keep some of the previous motion. This introduces a very crucial concept in our network; a memory, although not the same "context memory" that we see in LLMs. 
+
+That gives us the equation:
+
+$$
+v_t = \beta v_{t - 1} + g_t
+$$
+
+$\qquad \qquad \qquad \qquad$ Then the parameter update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta v_t
+$$
+
+$\qquad \qquad \qquad \qquad$ The key term is:
+
+$$
+\beta v_{t-1}
+$$
+
+$\qquad \qquad \qquad \qquad$ That is the memory.
+
+Suppose we have $\beta = 0.9$.
+
+Then:
+
+$$
+v_t = 0.9v_{t-1} + g_t
+$$
+
+That can be interpreted as keep 90% of the previous velocity, then add the new gradient.
+
+Now let's see what happens when the gradients keep agreeing.
+
+Suppose:
+
+$$
+g_1 = 1
+$$
+
+$\qquad \qquad \qquad \qquad$ and initially:
+
+$$
+v_0 = 0
+$$
+
+Then:
+
+$$
+v_1 = 0.9(0) + 1
+$$
+
+$\qquad \qquad \qquad \qquad$ so:
+
+$$
+v_1 = 1
+$$
+
+Now proceed with the next gradient:
+
+$$
+g_2 = 1.5
+
+Then:
+
+$$
+v_2 = 0.9(1) + 1 \\
+v_2 = 1.9
+$$
+
+We then get a new increase in velocity on the same direction, which is on the positive side.
+
+Now suppose we go further with $g_3 = 1$.
+
+Then:
+
+$$
+v_3 = 0.9(1.9) + 1 \\
+v_3 = 2.71
+$$
+
+and so on...
+
+Notice what is happening, the gradient itself is always only $1$. But Momentum builds $1, 1.9, 2.71, 3.439, \dots$
+
+So repeated agreement causes velocity to accumulate, that is why Momentum can move faster in a direction that keeps reinforced. 
+
+Now compare that with alternating gradients:
+
+$$
++1, -1, +1, -1, \dots
+$$
+
+Start with:
+
+$$
+v_0 = 0
+$$
+
+First:
+
+$$
+v_1 = 1
+$$
+
+Second:
+
+$$
+v_2 = 0.9(1) - 1 \\
+v_2 = -0.1
+$$
+
+Third:
+
+$$
+v_3 = 0.9(-0.1) +1 \\
+v_3 = 0.91
+$$
+
+Fourth:
+
+$$
+v_4 = 0.9(0.91) - 1 \\
+v_4 = -0.181
+$$
+
+So instead of velocity growing:
+
+$$
+1, 1.9, 2.71, \dots
+$$
+
+it keeps getting knocked back:
+
+$$
+1, -0.1, 0.91, -0.181, \dots
+$$
+
+That is the mechanism behind the smoothing effect. If a gradient component keeps switching sign, Momentum suppresses it. If a gradient component keeps pointing the same way, Momentum strengthens it.
+
+This is why we often summarize Momentum as doing two things:
+
+$$
+\text{accelerate consistent directions}
+$$
+
+$\qquad \qquad \qquad \qquad$ and
+
+$$
+\text{dampen oscillating directions}
+$$
+
+Now we can derive why this happens:
+
+Start with:
+
+$$
+v_t  \beta v_{t-1} + g_t
+$$
+
+While:
+
+$$
+v_{t-1} = \beta v_{t-2} + g_{t-1}
+$$
+
+Substitute:
+
+$$
+v_t = \beta(\beta v_{t-2} + g_{t-1}) + g_t
+$$
+
+Expand:
+
+$$
+v_t = \beta^2(v_{t-2}) + \beta g_{t-1}) + g_t
+$$
+
+Now expand again:
+
+$$
+v_{t-2} = \beta v_{t-3} + g_{t-2}
+$$
+
+$\qquad \qquad \qquad \qquad$ so,
+
+$$
+v_t = \beta^3 v_{t-3} + \beta^2 g_{t-2} + \beta g_{t-1} + g_t
+$$
+
+Continuing this process and assuming that:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad$ you eventually get:
+
+$$
+v_t = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \beta^3 g_{t-3} + \dots
+$$
+
+This equation reveals what Momentum really is. It is not storing "the previous gradient". It stores a weighted history of many previous gradients.
+
+The newest gradient gets weight:
+
+$$
+1
+$$
+
+The previous one gets:
+
+$$
+\beta
+$$
+
+The one before that gets:
+
+$$
+\beta^2
+$$
+
+Then:
+
+$$
+\beta^3
+$$
+
+and so on...
+
+For:
+
+$$
+\beta = 0.9
+$$
+
+$\qquad \qquad \qquad \qquad$ those weights are:
+
+$$
+1, 0.9, 0.81, 0.729, ...
+$$
+
+So older gradients still matter, but their influence fades. That is what gives Momentum memory.
+
+Now connect this to the instability observed.
+
+Suppose that:
+
+$$
+\beta = 0.9
+$$
+
+and initially kept:
+
+$$
+\eta \approx 0.1
+$$
+
+If the gradients stay roughly constant:
+
+$$
+g_t = g
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+v_t
+$$
+
+approaches the geometric series:
+
+$$
+g + \beta g + \beta^2 g + ...
+$$
+
+Factor out g:
+
+$$
+v_t \approx g(1 + \beta + \beta^2 + \dots)
+$$
+
+For:
+
+|\beta| < 1
+
+$\qquad \qquad \qquad \qquad$ the geometric series sums to:
+
+$$
+\frac{1}{1 - \beta}
+$$
+
+For:
+
+$$
+\beta = 0.9
+$$
+
+that becomes:
+
+$$
+v_t \approx \frac{g}{0.1} = 10g
+$$
+
+So your update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta(10g)
+$$
+
+If:
+
+$$
+\eta = 0.1
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+\theta_{t+1} = \theta_t - 1.0g
+$$
+
+Compare that to plain SGD:
+
+$$
+\theta_{t+1} = \theta_t - 0.1g
+$$
+
+So the Momentum version could become roughly ten times more aggressive under sustained gradients.
+
+That is exactly why the old learning rate caused exploding logits and overflow.
+
+Once you reduced the learning rate to around:
+
+$$
+0.01,
+$$
+
+then:
+
+$$
+0.01(10g) = 0.1g
+$$
+
+Now the effective step scale becomes much closer to the old SGD.
+
+This is the clean theoretical explanation for what you observed experimentally. And that also explains why $\beta$ and $\eta$ cannot really be tuned independently.
+
+A larger:
+
+$$
+\beta
+$$
+
+means longer memory and potentially larger accumulated velocity. So the learning rate has to reflect that.
+
+Now to prove how $v_t \approx \frac{1}{1 - \beta}$ formed using **Maclaurin Series**.
+
+We start with:
+
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
+since we have:
+
+$$
+v_t = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \beta^3 g_{t-3} + \dots
+$$
+
+Suppose $g_t$ is constant:
+
+$$
+g_t \approx g
+$$
+
+$\qquad \qquad \qquad \qquad$ so,
+
+$$
+v_t = g + \beta g + \beta^2 g + \beta^3 g + \dots
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots)
+$$
+
+So:
+
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
+Multiply with $\beta$:
+
+$$
+S\beta = \beta + \beta^2 + \beta^3 + \beta^4 + \dots
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+S - \beta S
+$$
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+$$
+\beta S = \beta + \beta^2 + \beta^3 + \dots 
+$$
+$$
+S - \beta S = 1 \Rightarrow S(1 - \beta) = 1
+$$
+
+So:
+
+$$
+S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad$ \text{if} |\beta| < 1
+$$
+
+Since:
+
+$$
+v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots)
+$$
+$$
+v_t g(S) \\
+$$
+$$
+v_t = g(\frac{1}{1 - \beta})
+$$
+$$
+v_t = \frac{g}{1 - \beta}
+$$
+
+So for $\beta = 0.9$:
+
+$$
+v_t = \frac{g}{1 - 0.9} \Rightarrow v_t = \frac{g}{0.1}
+$$
+$$
+v_t = 10(\frac{g}{0.1})
+$$
+$$
+v_t = 10g
+$$
+
+Using Maclaurin Series:
+
+Consider the function:
+
+$$
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad$ \text{where} x = 0
+$$
+
+General form:
+
+$$
+f(x) = f(0) + f'(0)x + \frac{f''(0)}{2!}x^2 + \frac{f'''(0)}{3!}x^3 + \cdots
+$$
+Let:
+$$
+f(x) = (1 - x)^{-1}
+$$
+$$
+f(0) = 1
+$$
+$$
+f'(x) = (1 - x)^{-2}
+$$
+$$
+f'(0) = 1
+$$
+$$
+f''(x) = 2(1 - x)^{-3}
+$$
+$$
+f''(0) = 2
+$$
+
+Since the Maclauring coefficient is:
+
+$$
+\frac{f''(0)}{2!} = \frac{2}{2} = 1
+$$
+
+$\qquad \qquad \qquad \qquad$ as such,
+
+f''(0) = 2
+
+Then continue with $f'''(x)$:
+
+$$
+f'''(x) = 6(1 - x)^{-4}
+$$
+$$
+f'''(0) = 6
+$$
+
+$\qquad \qquad \qquad \qquad$ and:
+
+$$
+\frac{f'''(0)}{3!} = \frac{6}{6} = 1
+$$
+
+Hence,
+
+$$
+\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \dots
+$$
+
+Substitute:
+
+$$
+x = \beta
+$$
+
+then:
+
+$$
+\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
