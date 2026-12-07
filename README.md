@@ -1856,7 +1856,7 @@ $$
 So:
 
 $$
-S = \frac{1}{1 - \beta} $\qquad \qquad \qquad \qquad$ \text{if} $|\beta| < 1$ 
+S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad$ \text{if} |\beta| < 1
 $$
 
 Since:
@@ -1891,7 +1891,7 @@ Using Maclaurin Series:
 Consider the function:
 
 $$
-f(x) = \frac{1}{1 - x}. $\qquad \qquad \qquad \qquad$ \text{where} $x = 0$
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad$ \text{where} x = 0
 $$
 
 General form:
@@ -1943,3 +1943,22 @@ $\qquad \qquad \qquad \qquad$ and:
 $$
 \frac{f'''(0)}{3!} = \frac{6}{6} = 1
 $$
+
+Hence,
+
+$$
+\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \dots
+$$
+
+Substitute:
+
+$$
+x = \beta
+$$
+
+then:
+
+$$
+\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
