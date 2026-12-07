@@ -1640,4 +1640,44 @@ $$
 v_t = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \beta^3 g_{t-3} + \dots
 $$
 
-This equation reveals what Momentum really is.
+This equation reveals what Momentum really is. It is not storing "the previous gradient". It stores a weighted history of many previous gradients.
+
+The newest gradient gets weight:
+
+$$
+1
+$$
+
+The previous one gets:
+
+$$
+\beta
+$$
+
+The one before that gets:
+
+$$
+\beta^2
+$$
+
+Then:
+
+$$
+\beta^3
+$$
+
+and so on...
+
+For:
+
+$$
+\beta = 0.9
+$$
+
+$\qquad \qquad \qquad \qquad$ those weights are:
+
+$$
+1, 0.9, 0.81, 0.729, ...
+$$
+
+So older gradients still matter, but their influence fades. That is what gives Momentum memory.
