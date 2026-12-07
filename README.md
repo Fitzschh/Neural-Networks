@@ -1445,3 +1445,17 @@ That gives us the equation:
 $$
 v_t = \beta v_{t - 1} + g_t
 $$
+
+Then the parameter update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta v_t
+$$
+
+The key term is:
+
+$$
+\beta v_{t-1}
+$$
+
+That is the memory.
