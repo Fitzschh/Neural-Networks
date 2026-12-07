@@ -1459,3 +1459,39 @@ $$
 $$
 
 $\qquad \qquad \qquad \qquad$ That is the memory.
+
+Suppose we have $\beta = 0.9$.
+
+Then:
+
+$$
+v_t = 0.9v_{t-1} + g_t
+$$
+
+That can be interpreted as keep 90% of the previous velocity, then add the new gradient.
+
+Now let's see what happens when the gradients keep agreeing.
+
+Suppose:
+
+$$
+g_1 = 1
+$$
+
+$\qquad \qquad \qquad \qquad$ and initially:
+
+$$
+v_0 = 0
+$$
+
+Then:
+
+$$
+v_1 = 0.9(0) + 1
+$$
+
+$\qquad \qquad \qquad \qquad$ so:
+
+$$
+v_1 = 1
+$$
