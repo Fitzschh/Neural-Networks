@@ -1504,8 +1504,8 @@ g_2 = 1.5
 Then:
 
 $$
-v_2 = 0.9(1) + 1.5
-v_2 = 2.4
+v_2 = 0.9(1) + 1 \\
+v_2 = 1.9
 $$
 
 We then get a new increase in velocity on the same direction, which is on the positive side.
@@ -1515,9 +1515,22 @@ Now suppose we go further with $g_3 = 1$.
 Then:
 
 $$
-v_3 = 0.9(2.4) + 1
-v_3 = 3.16
+v_3 = 0.9(1.9) + 1 \\
+v_3 = 2.71
 $$
+
+and so on...
+
+Notice what is happening, the gradient itself is always only $1$. But Momentum builds $1, 1.9, 2.71, 3.439, \dots$
+
+So repeated agreement causes velocity to accumulate, that is why Momentum can move faster in a direction that keeps reinforced. 
+
+Now compare that with alternating gradients:
+
+$$
++1, -1, +1, -1, \dots
+$$
+
 
 
 
