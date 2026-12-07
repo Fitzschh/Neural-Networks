@@ -1794,7 +1794,7 @@ $$
 
 means longer memory and potentially larger accumulated velocity. So the learning rate has to reflect that.
 
-Now to prove how $v_t \approx \frac{1}{1 - \beta}$ formed using Maclaurin Series.
+Now to prove how $v_t \approx \frac{1}{1 - \beta}$ formed using **Maclaurin Series**.
 
 We start with:
 
@@ -1813,3 +1813,36 @@ Suppose $g_t$ is constant:
 $$
 g_t \approx g
 $$
+
+$\qquad \qquad \qquad \qquad$ so,
+
+$$
+v_t = g + \beta g + \beta^2 g + \beta^3 g + \dots
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+v_t = g(1 + \beta + \beta^2 + \beta^3 + \dots)
+$$
+
+So:
+
+$$
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+$$
+
+Multiply with $\beta$:
+
+$$
+S\beta = \beta + \beta^2 + \beta^3 + \beta^4 + \dots
+$$
+
+$\qquad \qquad \qquad \qquad$ then:
+
+$$
+S - \beta S \\
+S = 1 + \beta + \beta^2 + \beta^3 + \dots
+\beta S = \beta + \beta^2 + \beta^3 + \dots
+$$
+
