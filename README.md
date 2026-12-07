@@ -1440,3 +1440,8 @@ This is where Momentum is essential.
 
 Momentum introduces a new variable, which is $v_t$. You can think of $v_t$ as a running velocity. So, instead of moving according to the current gradient only. The network learns to move according to the current gradient, but also keep some of the previous motion. This introduces a very crucial concept in our network; a memory, although not the same "context memory" that we see in LLMs. 
 
+That gives us the equation:
+
+$$
+v_t = \beta v_{t - 1} + g_t
+$$
