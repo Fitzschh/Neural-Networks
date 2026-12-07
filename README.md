@@ -1622,8 +1622,22 @@ $$
 v_{t-2} = \beta v_{t-3} + g_{t-2}
 $$
 
-$\qquad \qquad \qquad \qquad$so,
+$\qquad \qquad \qquad \qquad$ so,
 
 $$
 v_t = \beta^3 v_{t-3} + \beta^2 g_{t-2} + \beta g_{t-1} + g_t
 $$
+
+Continuing this process and assuming that:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad$ you eventually get:
+
+$$
+v_t = g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \beta^3 g_{t-3} + \dots
+$$
+
+This equation reveals what Momentum really is.
