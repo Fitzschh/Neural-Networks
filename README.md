@@ -1581,13 +1581,13 @@ That is the mechanism behind the smoothing effect. If a gradient component keeps
 This is why we often summarize Momentum as doing two things:
 
 $$
-\text{accelerate consistent directions
+\text{accelerate consistent directions}
 $$
 
 $\qquad \qquad \qquad \qquad$ and
 
 $$
-\text{dampen oscillating directions
+\text{dampen oscillating directions}
 $$
 
 Now we can derive why this happens:
@@ -1610,3 +1610,20 @@ $$
 v_t = \beta(\beta v_{t-2} + g_{t-1}) + g_t
 $$
 
+Expand:
+
+$$
+v_t = \beta^2(v_{t-2}) + \beta g_{t-1}) + g_t
+$$
+
+Now expand again:
+
+$$
+v_{t-2} = \beta v_{t-3} + g_{t-2}
+$$
+
+$\qquad \qquad \qquad \qquad$so,
+
+$$
+v_t = \beta^3 v_{t-3} + \beta^2 g_{t-2} + \beta g_{t-1} + g_t
+$$
