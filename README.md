@@ -1564,3 +1564,28 @@ v_4 = 0.9(0.91) - 1 \\
 v_4 = -0.181
 $$
 
+So instead of velocity growing:
+
+$$
+1, 1.9, 2.71, \dots
+$$
+
+it keeps getting knocked back:
+
+$$
+1, -0.1, 0.91, -0.181, \dots
+$$
+
+That is the mechanism behind the smoothing effect. If a gradient component keeps switching sign, Momentum suppresses it. If a gradient component keeps pointing the same way, Momentum strengthens it.
+
+This is why we often summarize Momentum as doing two things:
+
+> [!NOTE]
+> accelerate consistent directions
+
+$\qquad \qquad \qquad \qquad$ and
+
+> [!NOTE]
+> dampen oscillating directions
+
+
