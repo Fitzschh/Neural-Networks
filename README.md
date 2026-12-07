@@ -1580,12 +1580,13 @@ That is the mechanism behind the smoothing effect. If a gradient component keeps
 
 This is why we often summarize Momentum as doing two things:
 
-> [!NOTE]
-> accelerate consistent directions
+$$
+|\text{accelerate consistent directions}|
+| --- | --- |
+$$
 
 $\qquad \qquad \qquad \qquad$ and
 
-> [!NOTE]
-> dampen oscillating directions
+
 
 
