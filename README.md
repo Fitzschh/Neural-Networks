@@ -1580,10 +1580,9 @@ That is the mechanism behind the smoothing effect. If a gradient component keeps
 
 This is why we often summarize Momentum as doing two things:
 
-$$
-|\text{accelerate consistent directions}|
-| --- | --- |
-$$
+<div class="boxed" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
+  accelerate consistent directions.
+</div>   
 
 $\qquad \qquad \qquad \qquad$ and
 
