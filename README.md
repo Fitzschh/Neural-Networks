@@ -62,6 +62,7 @@ The project also encourages the use and need for low level implementations of se
       - [Stochastic Gradient Descent](#stochastic-gradient-descent)
       - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
       - [SGD with Momentum](#sgd-with-momentum)
+      - [Root Mean Square Propagation](#root-mean-square-propagation)
 
 ## Chapter I
 
@@ -1856,7 +1857,7 @@ $$
 So:
 
 $$
-S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad$ \text{if} |\beta| < 1
+S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad \text{if} |\beta| < 1
 $$
 
 Since:
@@ -1891,7 +1892,7 @@ Using Maclaurin Series:
 Consider the function:
 
 $$
-f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad$ \text{where} x = 0
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where} x = 0
 $$
 
 General form:
@@ -1961,4 +1962,258 @@ then:
 $$
 \frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
 $$
+
+As such we are able to prove the equation through Maclaurin series. 
+
+To see the implementation in code.
+
+Observe in `adam_implementation.py` on [commit `80de08a`](https://github.com/Fitzschh/Neural-Networks/commits/80de08a)
+
+Where we initialized the vectors like $v_t = 0$ initially:
+
+```
+m_M = np.zeros_like(M)
+m_b = np.zeros_like(b)
+m_M2 = np.zeros_like(M2)    
+m_b2 = np.zeros_like(b2)
+m_OL = np.zeros_like(OL)
+m_b3 = np.zeros_like(b3)
+```
+
+and the updated gradient descent relative to Momentum.
+
+```
+  #Actual SGD with momentum mathematics
+
+        m_M = beta1 * m_M + dLdM
+        m_b = beta1 * m_b + dLdb
+        m_M2 = beta1 * m_M2 + dLdM2
+        m_b2 = beta1 * m_b2 + dLdb2
+        m_OL = beta1 * m_OL + dLdOL
+        m_b3 = beta1 * m_b3 + dLdb3
+
+        M = M - n * m_M
+        b = b - n * m_b
+        M2 = M2 - n * m_M2
+        b2 = b2 - n * m_b2
+        OL = OL - n * m_OL
+        b3 = b3 - n * m_b3
+```
+
+After implementing this optimizer algorithm, the network's overall performance was able to show better stability as it approaches convergence.
+
+![Momentum Graph](graphs/SGD+Momentum_Accuracy_vs_Epoch_20_to_200_Epochs.png)
+
+As expected, the network is now more stable as we have established momentum to be able to effectively trace which direction does it go despite the changes. Compared with plain Stochastic Gradient Descent where changes of the same scale or nearly the same scale would just cancel each other out, which causes volatile movement in performance. 
+
+#### <ins>Root Mean Square Propagation</ins>
+
+Now we move to another optimizer algorithm called **Root Mean Square Propagation** commonly known as **RMSProp**. What we have established so far is that plain SGD or Stochastic Gradient Descent doesn't give regards to which parameter was adjusted earlier and by how much was it adjusted with. Then we introduced Momentum prior to this, which introduced memory based updating. So instead of blindly updating the network based only with current gradients, the network now accounts for how much has the network changed before updating it with current gradients.
+
+We now know which direction each updates happens, when the changes keeps on agreeing on the same direction, it gets progressively fast, while changes that keeps on disagreeing with each other, gets progressively slow, like a tug of war between two directions; hence why it was called Momentum. 
+
+But what of its magnitude? we know that it moves in this direction. But not by how much did it actually move in that instant. Which is why RMSProp is introduced. This is what answers the problem that one learning rate has to serve directions with very different gradient scales.
+
+This is where RMSProp is useful.
+
+$$
+\Rightarrow\text{What if each parameter could effectively have its own adaptive step size?}
+$$
+
+Suppose one parameter consistently has huge gradients:
+
+$$
+10, 12, 9, 11, \dots
+$$
+
+$\qquad \qquad$ while another consistently has small gradients:
+
+$$
+0.1, 0.2, 0.1, 0.15, \dots
+$$
+
+RMSProp keeps a memory of squared gradients:
+
+$$
+v_t = \beta v_{t-1} + (1 - \beta)g_t^2
+$$
+
+Why square them?
+
+Because we want to measure:
+
+$$
+\text{magnitude}
+$$
+
+$\qquad \qquad$ not direction.
+
+If:
+
+$$
+g = +10
+$$
+
+$\qquad \qquad$ then:
+
+$$
+g^2 = 100
+$$
+
+If:
+
+$$
+g = -10
+$$
+
+$\qquad \qquad$ then:
+
+$$
+g^2 = 100
+$$
+
+So both large positive and large negative gradients contribute equally to the estimate of the scale. 
+
+Then RMSProp divides the current gradient by approximately:
+
+$$
+\sqrt{v_t}
+$$
+
+The update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{g_t}{\sqrt{v_t} + \epsilon}
+$$
+
+Now imagine the typical gradient magnitude is about:
+
+$$
+10
+$$
+
+Then:
+
+$$
+v_t \approx 100
+$$
+
+$\qquad \qquad$ so:
+
+Then:
+
+$$
+\frac{g_t}{\sqrt{v_t}} = \frac{10}{10} = 1
+$$
+
+But suppose another parameter usually has gradients:
+
+$$
+0.1
+$$
+
+Then:
+
+$$
+v_t \approx 0.01 
+$$
+
+So:
+
+$$
+\sqrt{v_t} \approx 0.1
+$$
+
+
+Then:
+
+$$
+\frac{0.1}{0.1} = 1 
+$$
+
+The key idea is:
+
+The raw gradients differed by a factor of 100. 
+
+But after normalization, their effective update scales can become much more comparable.
+
+So RMSProp is essentially trying to say:
+
+$$
+\text{large-gradient directions} \Rightarrow \text{smaller effective step}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+\text{small-gradient directions} \Rightarrow \text{relatively larger different step}
+$$
+
+Notice there exists $\epsilon$ in the equation, what it basically does is prevent the equation to fall unto an undefined trap, which is dividing by zero. So $\epsilon$ is basically a very small number added to the result of $\sqrt{v_t}$ to prevent dividing by zero. The value itself is so small it is deemed insignificant to the actual calculated value. 
+
+That is why RMSProp is called an adaptive learning-rate method.
+
+The global $\eta$ still exists, but every parameter gets scaled differently by its own:
+
+$$
+\sqrt{v_t}
+$$
+
+That is why Adam`(which will be introduced later on)` has both:
+
+$$
+m_t
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_t
+$$
+
+On [commit `179bf9b`](https://github.com/Fitzschh/Neural-Networks/commits/179bf9b) at `RMSProp_implementation.py`
+
+Where it is initialized as:
+
+```
+v_M = np.zeros_like(M)
+v_b = np.zeros_like(b)
+v_M2 = np.zeros_like(M2)
+v_b2 = np.zeros_like(b2)
+v_OL = np.zeros_like(OL)
+v_b3 = np.zeros_like(b3)
+```
+
+then the parameter update becomes:
+
+```
+
+        v_M = beta1 * v_M + (1 - beta1) * (dLdM ** 2)
+        v_b = beta1 * v_b + (1 - beta1) * (dLdb ** 2)
+        v_M2 = beta1 * v_M2 + (1 - beta1) * (dLdM2 ** 2)
+        v_b2 = beta1 * v_b2 + (1 - beta1) * (dLdb2 ** 2)
+        v_OL = beta1 * v_OL + (1 - beta1) * (dLdOL ** 2)
+        v_b3 = beta1 * v_b3 + (1 - beta1) * (dLdb3 ** 2)
+
+        M = M - n * m_M
+        b = b - n * m_b
+        M2 = M2 - n * m_M2
+        b2 = b2 - n * m_b2
+        OL = OL - n * m_OL
+        b3 = b3 - n * m_b3
+
+    # Learning-rate decay
+    n = n * 0.985
+
+```
+
+Based on:
+
+$$
+v_t = \beta v_{t-1} + (1 - \beta)g_t^2
+$$
+
+After implementing this optimizer, the network was able to converge much earlier although; it is quite noisy and volatile. 
+
+![RMSProp Graph](graphs/RMSProp_Accuracy_vs_Epoch_20_to_200.png)
 
