@@ -2038,3 +2038,38 @@ $$
 v_t = \beta v_{t-1} + (1 - \beta)g_t^2
 $$
 
+Why square them?
+
+Because we want to measure:
+
+$$
+\text{magnitude}
+$$
+
+$\qquad \qquad$ not direction.
+
+If:
+
+$$
+g = +10
+$$
+
+$\qquad \qquad$ then:
+
+$$
+g^2 = 100
+$$
+
+If:
+
+$$
+g = -10
+$$
+
+$\qquad \qquad$ then:
+
+$$
+g^2 = 100
+$$
+
+So both large positive and large negative gradients contribute equally to the estimate of the scale. 
