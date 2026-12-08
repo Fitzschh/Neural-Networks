@@ -2032,7 +2032,7 @@ $$
 0.1, 0.2, 0.1, 0.15, \dots
 $$
 
-RMSProp keeps a memory of signed gradients:
+RMSProp keeps a memory of squared gradients:
 
 $$
 v_t = \beta v_{t-1} + (1 - \beta)g_t^2
@@ -2043,7 +2043,7 @@ Why square them?
 Because we want to measure:
 
 $$
-\text{magnitude}
+\boxed\text{magnitude}
 $$
 
 $\qquad \qquad$ not direction.
