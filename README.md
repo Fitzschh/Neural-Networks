@@ -2217,3 +2217,4 @@ After implementing this optimizer, the network was able to converge much earlier
 
 ![RMSProp Graph](graphs/RMSProp_Accuracy_vs_Epoch_20_to_200.png)
 
+Now we have successfully implemented an algorithm that tracks the change on the network by magnitude. Momentum tracks direction, RMSProp tracks magnitude. 
