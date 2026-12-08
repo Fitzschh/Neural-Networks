@@ -1962,3 +1962,37 @@ $$
 \frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
 $$
 
+To see the implementation in code.
+
+Observe in `adam_implementation.py` on [commit `80de08a`](https://github.com/Fitzschh/Neural-Networks/commits/80de08a)
+
+Where we initialized the vectors like $v_t = 0$ initially:
+
+```
+m_M = np.zeros_like(M)
+m_b = np.zeros_like(b)
+m_M2 = np.zeros_like(M2)    
+m_b2 = np.zeros_like(b2)
+m_OL = np.zeros_like(OL)
+m_b3 = np.zeros_like(b3)
+```
+
+and the updated gradient descent relative to Momentum.
+
+```
+  #Actual SGD with momentum mathematics
+
+        m_M = beta1 * m_M + dLdM
+        m_b = beta1 * m_b + dLdb
+        m_M2 = beta1 * m_M2 + dLdM2
+        m_b2 = beta1 * m_b2 + dLdb2
+        m_OL = beta1 * m_OL + dLdOL
+        m_b3 = beta1 * m_b3 + dLdb3
+
+        M = M - n * m_M
+        b = b - n * m_b
+        M2 = M2 - n * m_M2
+        b2 = b2 - n * m_b2
+        OL = OL - n * m_OL
+        b3 = b3 - n * m_b3
+```
