@@ -2009,3 +2009,6 @@ As expected, the network is now more stable as we have established momentum to b
 
 Now we move to another optimizer algorithm called **Root Mean Square Propagation** commonly known as **RMSProp**. What we have established so far is that plain SGD or Stochastic Gradient Descent doesn't give regards to which parameter was adjusted earlier and by how much was it adjusted with. Then we introduced Momentum prior to this, which introduced memory based updating. So instead of blindly updating the network based only with current gradients, the network now accounts for how much has the network changed before updating it with current gradients.
 
+We now know which direction each updates happens, when the changes keeps on agreeing on the same direction, it gets progressively fast, while changes that keeps on disagreeing with each other, gets progressively slow, like a tug of war between two directions; hence why it was called Momentum. 
+
+But what of its magnitude? we know that it moves in this direction. But not by how much did it actually move in that instant. Which is why RMSProp is introduced. This is what answers the problem that one learning rate has to serve directions with very different gradient scales.
