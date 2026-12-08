@@ -2042,8 +2042,10 @@ Why square them?
 
 Because we want to measure:
 
+$$
 | **magnitude** |
 | :---: |
+$$
 
 $\qquad \qquad$ not direction.
 
@@ -2114,20 +2116,36 @@ $$
 Then:
 
 $$
-v_t \approx 0.01 \qquad \qquad \qquad \text{The key idea is:}
+v_t \approx 0.01 
 $$
 
 So:
 
 $$
-\sqrt{v_t} \approx 0.1 \qquad \qquad \qquad \text{The raw gradients differed by a factor of 100}
+\sqrt{v_t} \approx 0.1
 $$
 
 
 Then:
 
 $$
-\frac{0.1}{0.1} = 1 \qquad \qquad \qquad \text{But after normalization, their effective update scales can become much more comparable.}
+\frac{0.1}{0.1} = 1 
 $$
 
+The key idea is:
 
+The raw gradients differed by a factor of 100. 
+
+But after normalization, their effective update scales can become much more comparable.
+
+So RMSProp is essentially trying to say:
+
+$$
+\text{large-gradient directions} \Rightarrow \text{smaller effective step}
+$$
+
+$\qquad \qquad \qquad \qquad$ and:
+
+$$
+\text{small-gradient directions} \Rightarrow \text{relatively larger different step}
+$$
