@@ -2042,9 +2042,8 @@ Why square them?
 
 Because we want to measure:
 
-$$
-\boxed{\text{magnitude}}
-$$
+| **magnitude** |
+| :---: |
 
 $\qquad \qquad$ not direction.
 
@@ -2085,3 +2084,50 @@ The update becomes:
 $$
 \theta_{t+1} = \theta_t - \eta\frac{g_t}{\sqrt{v_t} + \epsilon}
 $$
+
+Now imagine the typical gradient magnitude is about:
+
+$$
+10
+$$
+
+Then:
+
+$$
+v_t \approx 100
+$$
+
+$\qquad \qquad$ so:
+
+Then:
+
+$$
+\frac{g_t}{\sqrt{v_t}} = \frac{10}{10} = 1
+$$
+
+But suppose another parameter usually has gradients:
+
+$$
+0.1
+$$
+
+Then:
+
+$$
+v_t \approx 0.01 \qquad \qquad \qquad \text{The key idea is:}
+$$
+
+So:
+
+$$
+\sqrt{v_t} \approx 0.1 \qquad \qquad \qquad \text{The raw gradients differed by a factor of 100}
+$$
+
+
+Then:
+
+$$
+\frac{0.1}{0.1} = 1 \qquad \qquad \qquad \text{But after normalization, their effective update scales can become much more comparable.}
+$$
+
+
