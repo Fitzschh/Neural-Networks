@@ -62,6 +62,7 @@ The project also encourages the use and need for low level implementations of se
       - [Stochastic Gradient Descent](#stochastic-gradient-descent)
       - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
       - [SGD with Momentum](#sgd-with-momentum)
+      - [Root Mean Square Propagation](#root-mean-square-propagation)
 
 ## Chapter I
 
@@ -2012,3 +2013,28 @@ Now we move to another optimizer algorithm called **Root Mean Square Propagation
 We now know which direction each updates happens, when the changes keeps on agreeing on the same direction, it gets progressively fast, while changes that keeps on disagreeing with each other, gets progressively slow, like a tug of war between two directions; hence why it was called Momentum. 
 
 But what of its magnitude? we know that it moves in this direction. But not by how much did it actually move in that instant. Which is why RMSProp is introduced. This is what answers the problem that one learning rate has to serve directions with very different gradient scales.
+
+This is where RMSProp is useful.
+
+$$
+\Rightarrow\text{What if each parameter could effectively have its own adaptive step size?}
+$$
+
+Suppose one parameter consistently has huge gradients:
+
+$$
+10, 12, 9, 11, \dots
+$$
+
+$\qquad \qquad$ while another consistently has small gradients:
+
+$$
+0.1, 0.2, 0.1, 0.15, \dots
+$$
+
+RMSProp keeps a memory of signed gradients:
+
+$$
+v_t = \beta v_{t-1} + (1 - \beta)g_t^2
+$$
+
