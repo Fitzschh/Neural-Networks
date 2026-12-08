@@ -2213,3 +2213,7 @@ $$
 v_t = \beta v_{t-1} + (1 - \beta)g_t^2
 $$
 
+After implementing this optimizer, the network was able to converge much earlier although; it is quite noisy and volatile. 
+
+![RMSProp Graph](graphs/RMSProp_Accuracy_vs_Epoch_20_to_200.png)
+
