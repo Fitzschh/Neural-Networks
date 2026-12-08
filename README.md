@@ -1996,3 +1996,10 @@ and the updated gradient descent relative to Momentum.
         OL = OL - n * m_OL
         b3 = b3 - n * m_b3
 ```
+
+After implementing this optimizer algorithm, the network's overall performance was able to show better stability as it approaches convergence.
+
+![Momentum Graph](graphs/SGD+Momentum_Accuracy_vs_Epoch_20_to_200_Epochs.png)
+
+As expected, the network is now more stable as we have established momentum to be able to effectively trace which direction does it go despite the changes. Compared with plain Stochastic Gradient Descent where changes of the same scale or nearly the same scale would just cancel each other out, which causes volatile movement in performance. 
+
