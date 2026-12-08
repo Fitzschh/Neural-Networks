@@ -2043,8 +2043,7 @@ Why square them?
 Because we want to measure:
 
 $$
-| **magnitude** |
-| :---: |
+\text{magnitude}
 $$
 
 $\qquad \qquad$ not direction.
@@ -2144,8 +2143,29 @@ $$
 \text{large-gradient directions} \Rightarrow \text{smaller effective step}
 $$
 
-$\qquad \qquad \qquad \qquad$ and:
+$\qquad \qquad \qquad$ and:
 
 $$
 \text{small-gradient directions} \Rightarrow \text{relatively larger different step}
 $$
+
+That is why RMSProp is called an adaptive learning-rate method.
+
+The global $\eta$ still exists, but every parameter gets scaled differently by its own:
+
+$$
+\sqrt{v_t}
+$$
+
+That is why Adam has both:
+
+$$
+m_t
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_t
+$$
+
