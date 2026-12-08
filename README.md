@@ -2149,6 +2149,8 @@ $$
 \text{small-gradient directions} \Rightarrow \text{relatively larger different step}
 $$
 
+Notice there exists $\epsilon$ in the equation, what it basically does is prevent the equation to fall unto an undefined trap, which is dividing by zero. So $\epsilon$ is basically a very small number added to the result of $\sqrt{v_t}$ to prevent dividing by zero. The value itself is so small it is deemed insignificant to the actual calculated value. 
+
 That is why RMSProp is called an adaptive learning-rate method.
 
 The global $\eta$ still exists, but every parameter gets scaled differently by its own:
@@ -2157,7 +2159,7 @@ $$
 \sqrt{v_t}
 $$
 
-That is why Adam has both:
+That is why Adam`(which will be introduced later on)` has both:
 
 $$
 m_t
@@ -2167,5 +2169,47 @@ $\qquad \qquad \qquad$ and:
 
 $$
 v_t
+$$
+
+On [commit `179bf9b`](https://github.com/Fitzschh/Neural-Networks/commits/179bf9b) at `RMSProp_implementation.py`
+
+Where it is initialized as:
+
+```
+v_M = np.zeros_like(M)
+v_b = np.zeros_like(b)
+v_M2 = np.zeros_like(M2)
+v_b2 = np.zeros_like(b2)
+v_OL = np.zeros_like(OL)
+v_b3 = np.zeros_like(b3)
+```
+
+then the parameter update becomes:
+
+```
+
+        v_M = beta1 * v_M + (1 - beta1) * (dLdM ** 2)
+        v_b = beta1 * v_b + (1 - beta1) * (dLdb ** 2)
+        v_M2 = beta1 * v_M2 + (1 - beta1) * (dLdM2 ** 2)
+        v_b2 = beta1 * v_b2 + (1 - beta1) * (dLdb2 ** 2)
+        v_OL = beta1 * v_OL + (1 - beta1) * (dLdOL ** 2)
+        v_b3 = beta1 * v_b3 + (1 - beta1) * (dLdb3 ** 2)
+
+        M = M - n * m_M
+        b = b - n * m_b
+        M2 = M2 - n * m_M2
+        b2 = b2 - n * m_b2
+        OL = OL - n * m_OL
+        b3 = b3 - n * m_b3
+
+    # Learning-rate decay
+    n = n * 0.985
+
+```
+
+Based on:
+
+$$
+v_t = \beta v_{t-1} + (1 - \beta)g_t^2
 $$
 
