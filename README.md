@@ -1856,7 +1856,7 @@ $$
 So:
 
 $$
-S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad$ \text{if} |\beta| < 1
+S = \frac{1}{1 - \beta} \qquad \qquad \qquad \qquad \text{if} |\beta| < 1
 $$
 
 Since:
@@ -1891,7 +1891,7 @@ Using Maclaurin Series:
 Consider the function:
 
 $$
-f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad$ \text{where} x = 0
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where} x = 0
 $$
 
 General form:
@@ -1962,6 +1962,8 @@ $$
 \frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
 $$
 
+As such we are able to prove the equation through Maclaurin series. 
+
 To see the implementation in code.
 
 Observe in `adam_implementation.py` on [commit `80de08a`](https://github.com/Fitzschh/Neural-Networks/commits/80de08a)
@@ -2002,4 +2004,8 @@ After implementing this optimizer algorithm, the network's overall performance w
 ![Momentum Graph](graphs/SGD+Momentum_Accuracy_vs_Epoch_20_to_200_Epochs.png)
 
 As expected, the network is now more stable as we have established momentum to be able to effectively trace which direction does it go despite the changes. Compared with plain Stochastic Gradient Descent where changes of the same scale or nearly the same scale would just cancel each other out, which causes volatile movement in performance. 
+
+#### <ins>Root Mean Square Propagation</ins>
+
+Now we move to another optimizer algorithm called **Root Mean Square Propagation** commonly known as **RMSProp**. What we have established so far is that plain SGD or Stochastic Gradient Descent doesn't give regards to which parameter was adjusted earlier and by how much was it adjusted with. Then we introduced Momentum prior to this, which introduced memory based updating. So instead of blindly updating the network based only with current gradients, the network now accounts for how much has the network changed before updating it with current gradients.
 
