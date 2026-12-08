@@ -2043,7 +2043,7 @@ Why square them?
 Because we want to measure:
 
 $$
-\boxed\text{magnitude}
+\boxed{\text{magnitude}}
 $$
 
 $\qquad \qquad$ not direction.
@@ -2073,3 +2073,15 @@ g^2 = 100
 $$
 
 So both large positive and large negative gradients contribute equally to the estimate of the scale. 
+
+Then RMSProp divides the current gradient by approximately:
+
+$$
+\sqrt{v_t}
+$$
+
+The update becomes:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{g_t}{\sqrt{v_t} + \epsilon}
+$$
