@@ -2700,6 +2700,255 @@ $$
 
 That is the complete Adam optimizer algorithm.
 
+Now why does Adam use:
 
+$$
+1 - \beta_1^t
+$$
 
+$\qquad \qquad \qquad$ and:
+
+$$
+1 - \beta_2^t
+$$
+
+for the bias correction.
+
+Start only with the first moment:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+and initialize:
+
+$$
+m_0 = 0
+$$
+
+Now expand the first few steps:
+
+At $t=1$:
+
+$$
+m_1 = \beta_1 m_0 + (1 - \beta_1)g_1
+$$
+
+since:
+
+$$
+m_0 = 0
+$$
+
+$\qquad \qquad$ we get:
+
+$$
+m_1 = (1 - \beta_1)g_1
+$$
+
+So immediately we can see the problem:
+
+If:
+
+$$
+\beta_1 = 0.9
+$$
+
+then:
+
+$$
+m_1 = 0.1g_1
+$$
+
+$\qquad \qquad$ the estimate is only 10% of the first gradient.
+
+Now go to:
+
+$$
+t = 2
+$$
+
+we have:
+
+$$
+m_2 = \beta_1 m_1 + (1 - \beta_1)g_2
+$$
+
+Substitute:
+
+$$
+m_1 = (1 - \beta_1)g_1
+$$
+
+then:
+
+$$
+m_2 = \beta_1(1 - \beta_1)g_1 + (1 - \beta_1)g_2
+$$
+
+Factor out:
+
+$$
+1 - \beta_1
+$$
+
+So:
+
+$$
+m_2 = (1 - \beta_1)(\beta_1 g_1 + g_2).
+$$
+
+Now at t = 3:
+
+$$
+m_3 = \beta_1 m_2 + (1 - \beta_1)g_3
+$$
+
+Substitute the expression for $m_2$:
+
+$$
+m_3 = \beta_1 (1 - \beta_1)(\beta_1 g_1 + g_2) + (1 - \beta_1)g_3
+$$
+
+Expand:
+
+$$
+m_3 = (1 - \beta_1)(\beta_1^2g_1 + \beta_1g_2 + g_3)
+$$
+
+So the general pattern is:
+
+$$
+m_t = (1 - \beta_1)(\beta_1^{t-1}g_1 + \beta_1^{t-2}g_2 + \cdots + g_t)
+$$
+
+Now, what do all those weights add up to?
+
+The weights are:
+
+$$
+(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1
+$$
+
+Inside the parenthesis is a finite geometric series:
+
+$$
+1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+
+Its sum is:
+
+$$
+\frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+Multiply by the outside factor:
+
+$$
+1 - \beta_1
+$$
+
+Then:
+
+$$
+(1 - \beta_1)\frac{1 - \beta_1^t}{1 - \beta_1} = 1 - \beta_1^t
+$$
+
+The total weight assigned to actual observed gradients after 1 steps is not yet:
+
+$$
+1
+$$
+
+It is only:
+
+$$
+1 - \beta_1^t
+$$
+
+The missing weight:
+
+$$
+\beta_1^t
+$$
+
+$\qquad \qquad$ is effectively still attached to the initial value:
+
+$$
+m_0 = 0
+$$
+
+That is why the estimate is biased toward zero.
+
+So Adam corrects it by dividing by the total weight that has actually accumulated:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+Now the effective weights sum to:
+
+$$
+1
+$$
+
+That is the entire logic of first-moment bias correction. 
+
+$\qquad \qquad$ For example, with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad \qquad \qquad$ at:
+
+$$
+t = 1
+$$
+
+$\qquad \qquad$ the accumulated weight is:
+
+$$
+1 - 0.9^1 = 0.1
+$$
+
+$\qquad \qquad \qquad$ So:
+
+$$
+\hat{m_1} = \frac{0.1g_1}{0.1} = g_1
+$$
+
+At $t = 2$:
+
+$$
+1 - 0.9^2 = 1 - 0.81 = 0.19
+$$
+
+So Adam divides:
+
+$$
+m_2
+$$
+
+$\qquad \qquad \qquad \qquad$ by:
+
+$$
+0.19
+$$
+
+At later steps:
+
+$$
+\beta_1^t \Rightarrow 0
+$$
+
+$\qquad \qquad \qquad \qquad$ so:
+
+$$
+1 - \beta_1^t \Rightarrow 1
+$$
+
+Therefore bias correction gradually becomes irrelevant.
+
+That is also why Adam only needs this correction strongly at the beginning.
 
