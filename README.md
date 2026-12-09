@@ -2328,4 +2328,28 @@ $$
 \frac{g}{1 - \beta}
 $$
 
+Now the second memory is essentially the RMSProp mechanism being implemented:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+$\qquad \qquad$ typical Adam values are:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ and:
+
+$$
+\beta_2 = 0.999
+$$
+
+So $m_t$ adapts relatively quick, while $v_t$ changes much more slowly.
+
+That already makes intuitive sense:
+
+$\qquad \qquad \Rightarrow$ direction can change relatively quick
+$\qquad \qquad \Rightarrow$ gradient scale should usually be estimated more smoothly.
 
