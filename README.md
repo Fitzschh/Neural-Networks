@@ -63,6 +63,7 @@ The project also encourages the use and need for low level implementations of se
       - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
       - [SGD with Momentum](#sgd-with-momentum)
       - [Root Mean Square Propagation](#root-mean-square-propagation)
+      - [Adam Optimizer](#adam-optimizer)
 
 ## Chapter I
 
@@ -2227,4 +2228,26 @@ So basically, Adam is an optimizer with a combination of both first-moment memor
 
 But there is an important correction to keep in mind, Adam does not literally use your classical Momentum recurrence. Adam uses an exponential moving average of the gradients.
 
+Start with the gradient at optimization step $t$:
 
+$$
+g_t
+$$
+
+Adam creates two memories.
+
+$\qquad \qquad \qquad$ The first is:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 + \beta_1)g_t
+$$
+
+This tracks the signed gradient tendency.
+
+$\qquad \qquad \qquad$ The second is:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+This tracks the squared gradient mistake.
