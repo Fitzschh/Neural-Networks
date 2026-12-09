@@ -3149,7 +3149,7 @@ $$
 S = 1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
 $$
 $$
-\beta_1S = \beta_1 + \beta_1^2 + \codts + \beta_1^{t-1} + \beta_1^t
+\beta_1S = \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1} + \beta_1^t
 $$
 
 Subtract the second equation from the first:
@@ -3191,4 +3191,109 @@ $$
 S(1 - \beta_1) = 1 - \beta_1^t
 $$
 
-Now we want $S$ alone.
+$\qquad \qquad$ Now we want $S$ alone.
+
+So we divide both sides by
+
+$$
+1 - \beta_1
+$$
+
+That gives:
+
+$$
+S = \frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+Now that we know:
+
+$$
+(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}) = \frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+then:
+
+$\qquad \quad$ From:
+
+$$
+(1 - \beta_1)(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1})
+$$
+
+$\qquad \qquad$ to:
+
+$$
+= (1 - \beta_1)\frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+$$
+= 1 - \beta_1^t
+$$
+
+The first moment memory is:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+$\qquad \qquad \qquad$ with
+
+$$
+m_0 = 0
+$$
+
+When we expand it, we get:
+
+$$
+m_t = (1 - \beta_1)(\beta_1^{t-1}g_1 + \beta_1^{t-2}g_2 + \cdots + g_t)
+$$
+
+So $m_t$ is the weighted combination of all gradients seen so far.
+
+The important questions is:
+
+$$
+\Rightarrow \text{Do all those weights add up to 1?}
+$$
+
+We just proved that they add up to
+
+$$
+1 - \beta_1^t
+$$
+
+That means:
+
+$$
+\text{the gradient weights initially sum to less than 1}
+$$
+
+For example, with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ at the first step,
+
+$$
+1 - \beta_1^1 = 1 - 0.9 = 0.1
+$$
+
+So the actual gradients currently have only 10% of the total possible weight.
+
+$\qquad \qquad$ Where did the other 90% go?
+
+It is effectively attached to the initial condition:
+
+$$
+m_0 = 0
+$$
+
+That is the source of the bias.
+
+$\qquad \qquad$ So:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+Rescales the weighted average so that the effective weights sum to 1.
