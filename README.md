@@ -2218,3 +2218,13 @@ After implementing this optimizer, the network was able to converge much earlier
 ![RMSProp Graph](graphs/RMSProp_Accuracy_vs_Epoch_20_to_200.png)
 
 Now we have successfully implemented an algorithm that tracks the change on the network by magnitude. Momentum tracks direction, RMSProp tracks magnitude. 
+
+#### <ins>Adam Optimizer</ins>
+
+As for this project's last optimizer algorithm, we introduce **Adam Optimizer**, where it basically stands for **Adaptive Moment Estimation**. Notice earlier, we mentioned that Adam has both $m_t$ and $v_t$, now we will tackle why this optimizer has both.
+
+So basically, Adam is an optimizer with a combination of both first-moment memory and the second moment memory with bias correction.
+
+But there is an important correction to keep in mind, Adam does not literally use your classical Momentum recurrence. Adam uses an exponential moving average of the gradients.
+
+
