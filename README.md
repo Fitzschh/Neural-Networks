@@ -2351,5 +2351,6 @@ So $m_t$ adapts relatively quick, while $v_t$ changes much more slowly.
 That already makes intuitive sense:
 
 $\qquad \qquad \Rightarrow$ direction can change relatively quick
+$$ $$
 $\qquad \qquad \Rightarrow$ gradient scale should usually be estimated more smoothly.
 
