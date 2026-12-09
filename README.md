@@ -1949,7 +1949,7 @@ $$
 Hence,
 
 $$
-\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \dots
+\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \cdots
 $$
 
 Substitute:
@@ -1961,10 +1961,110 @@ $$
 then:
 
 $$
-\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
+\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \cdots
 $$
 
 As such we are able to prove the equation through Maclaurin series. 
+
+Note that:
+
+$$
+\Rightarrow \text{Different directions in the loss landscape can have very different curvature.}
+$$
+
+That sounds abstract, so start with one dimension.
+
+Suppose the loss near some regions looks like:
+
+$$
+L(\theta) = \frac{1}{2}a\theta^2
+$$
+
+Then its gradients is:
+
+$$
+\frac{\partial L}{\partial \theta} = a\theta
+$$
+
+The constant $a$ controls how sharply the curve bends.
+
+If:
+
+$$
+a = 1
+$$
+
+then:
+
+$$
+L(\theta) = \frac{1}{2}\theta^2
+$$
+
+If:
+
+$$
+a = 100
+$$
+
+then:
+
+$$
+L(\theta) = 50\theta^2
+$$
+
+The second one is much steeper.
+
+At the same parameter value, say:
+
+$$
+\theta = 1
+$$
+
+the gradients are:
+
+$$
+g = 1
+$$
+
+for the first curve.
+
+but:
+
+$$
+g = 100
+$$
+
+for the second.
+
+So even though the parameter displacement is the same, the gradient scale is completely different.
+
+$\qquad \qquad$ That is what curvature does.
+
+For a quadratic function:
+
+$$
+L(\theta) = \frac{1}{2}a\theta^2
+$$
+
+$\qquad \qquad$ the second derivative is:
+
+$$
+\frac{d^2 L}{d\theta^2} = a
+$$
+
+The second derivative measures curvature.
+
+So:
+
+$$
+\text{larger} a \Rightarrow \text{higher curvature}
+$$
+
+and therefore, at the same displacement:
+
+$$
+\text{large curvature} \Rightarrow \text{larger gradient}
+$$
 
 To see the implementation in code.
 
@@ -2359,7 +2459,9 @@ $$
 
 Then Adam combines them:
 
+$$
 \theta_{t+1} = \theta_t - \eta \frac{m_t}{\sqrt{v_t} + epsilon}
+$$
 
 We have introduced this earlier, now to understand what it actually is.
 
