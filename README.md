@@ -2129,7 +2129,7 @@ $$
 and:
 
 $$
-\theta_{2,{t+1} = \theta_{2,t} - \eta(1)
+\theta_{2,{t+1} = \theta_{2,t} - \eta(1)}
 $$
 
 If you choose $\eta = 0.01$, then the first update is $-1$, while the second is only $-0.01$.
@@ -2582,4 +2582,98 @@ $$
 gives an adaptive, smoothed update.
 
 And as we have explained earlier, $\epsilon$ exists solely for the purpose of preventing the equation into breaking, where it prevents it from dividing by zero, which is undefined. 
+
+Recall that:
+
+Momentum answered $\Rightarrow$ which directions are consistently useful?
+
+while 
+
+RMSProp answered $\Rightarrow$ how large are gradients for each parameter?
+
+Now Adam asks:
+
+$$
+\Rightarrow \text{Can we use both pieces of information at once?}
+$$
+
+However, there is a new mathematical problem.
+
+At initialization:
+
+$$
+m_0 = 0
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_0 = 0
+$$
+
+Suppose the first gradient is:
+
+$$
+g_1 = 0.5
+$$
+
+$\qquad \qquad \qquad$ with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad \qquad$ we get:
+
+$$
+m_1 = 0.9(0) + 0.1(0.5)
+$$
+
+So:
+
+$$
+m_1 = 0.05
+$$
+
+But the gradient itself was:
+
+$$
+0.5
+$$
+
+Our moving average is initially much too small because it began from zero.
+
+The same thing happens to the second moment.
+
+With:
+
+$$
+\beta_2 = 0.999
+$$
+$$
+v_1 = 0.999(0) + 0.001(0.5^2)
+$$
+
+Since:
+
+$$
+0.5^2 = 0.25
+$$
+
+$\qquad \qquad \qquad$ we get:
+
+$$
+v_1 = 0.00025
+$$
+
+Again, this is strongly pulled toward zero.
+
+This phenomenon is called:
+
+$$
+\text{initialization bias toward zero.}
+$$
+
+
+
 
