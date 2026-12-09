@@ -2255,13 +2255,13 @@ This tracks the squared gradient tendency.
 So conceptually:
 
 $$
-m_t \arrow \text{where have gradients tended to point?}
+m_t \Rightarrow \text{where have gradients tended to point?}
 $$
 
 $\qquad \qquad \qquad$ and:
 
 $$
-v_t \arrow \text{how large have gradients tended to be?}
+v_t \Rightarrow \text{how large have gradients tended to be?}
 $$
 
 You have already implemented both:
@@ -2280,7 +2280,52 @@ $$
 m_t = 0.9m_t + 0.1g_t
 $$
 
+If the gradients repeatedly point positively.
 
+$$
++, +, +, +
+$$
 
+$\qquad \qquad$ then $m_t$ becomes positive.
+
+If they alternate:
+
+$$
++, -, +, -
+$$
+
+$\qquad \qquad$ they partially cancel.
+
+So this gives Adam directional smoothing. 
+
+But notice the difference from the classical Momentum being implemented.
+
+In classical Momentum:
+
+$$
+v_t = \beta v_{t-1} + g_t
+$$
+
+$\qquad \qquad$ versus:
+
+In Adam first moment:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+The factor:
+
+$$
+1 - \beta_1
+$$
+
+is crucial.
+
+It makes $m_t$ behave like a weighted average, rather than an accumulating velocity whose scale can approach:
+
+$$
+\frac{g}{1 - \beta}
+$$
 
 
