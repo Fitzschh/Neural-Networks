@@ -3025,13 +3025,13 @@ This also explains what $t$ means in Adam.
 It is not:
 
 $$
-epoch number
+\text{epoch number}
 $$
 
 It is:
 
 $$
-optimizer update number
+\text{optimizer update number}
 $$
 
 Every mini-batch update increases:
@@ -3039,3 +3039,156 @@ Every mini-batch update increases:
 $$
 t \rightarrow t+1
 $$
+
+For instance, we have a batch size of:
+
+$$
+12
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+60,000
+$$
+
+$\qquad \qquad$ training images, you perform:
+
+$$
+\frac{60,000}{12} = 5,000
+$$
+
+$\qquad \qquad$ optimizer updates per epoch.
+
+So after only one epoch:
+
+$$
+t = 5,000
+$$
+
+That means:
+
+$$
+\beta_1^{5000}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+\beta_2^{5000}
+
+$\qquad \qquad$ are already dramatically smaller than at initialization. 
+
+The complete Adam sequence is therefore:
+
+$$
+g_t
+$$
+
+then:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+then:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+then correct both:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+and finally:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+The important conceptual point is:
+
+$$
+\text{bias correction does not add new information}
+$$
+
+It simply compensates for the fact that both moving averages started artificially at zero.
+
+To clarify:
+
+$\qquad \qquad$ call the finite sum
+
+$$
+S = 1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+
+Now multiply every term by $\beta_1$:
+
+$$
+\beta_1 S = \beta_1 + \beta_1^2 + \beta_1^3 + \cdots + \beta_1^t
+$$
+
+Notice what happened to the last power. Originally the last term was 
+
+$$
+\beta_1^{t-1}
+$$
+
+Multiplying it by another \beta_1 gives:
+
+\beta_1 \times \beta_1^{t-1} = \beta_1^t
+
+Now place the two expressions underneath each other:
+
+$$
+S = 1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+$$
+\beta_1S = \beta_1 + \beta_1^2 + \codts + \beta_1^{t-1} + \beta_1^t
+$$
+
+Subtract the second equation from the first:
+
+$$
+S - \beta_1S
+$$
+
+On the right-hand side, almost everything cancels:
+
+$$
+(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}) - (\beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1} + \beta_1^t)
+$$
+
+The $\beta_1$'s cancel
+The $\beta_1^2$'s cancel
+
+All the way through
+
+$$
+\beta_1^{t-1}
+$$
+
+What remains is:
+
+$$
+1 - \beta_1^t
+$$
+
+So now we have:
+
+$$
+S - \beta_1S = 1 - \beta_1^t
+$$
+
+Factor $S$ on the left:
+
+$$
+S(1 - \beta_1) = 1 - \beta_1^t
+$$
+
+Now we want $S$ alone.
