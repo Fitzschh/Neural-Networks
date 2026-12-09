@@ -2674,6 +2674,32 @@ $$
 \text{initialization bias toward zero.}
 $$
 
+and this is where Adam introduces something RMSProp normally doesn't require in this form:
+
+$$
+\text{bias correction}
+$$
+
+Adam computes:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+$\qquad \quad$ then the actual Adam update is:
+
+$$
+\theta_{t+1} = \theta_t - \eta \frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+That is the complete Adam optimizer algorithm.
+
 
 
 
