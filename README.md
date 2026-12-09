@@ -2239,7 +2239,7 @@ Adam creates two memories.
 $\qquad \qquad \qquad$ The first is:
 
 $$
-m_t = \beta_1 m_{t-1} + (1 + \beta_1)g_t
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
 $$
 
 This tracks the signed gradient tendency.
@@ -2250,4 +2250,37 @@ $$
 v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
 $$
 
-This tracks the squared gradient mistake.
+This tracks the squared gradient tendency.
+
+So conceptually:
+
+$$
+m_t \arrow \text{where have gradients tended to point?}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_t \arrow \text{how large have gradients tended to be?}
+$$
+
+You have already implemented both:
+
+For example,
+
+$\qquad \qquad$ If:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ then:
+
+$$
+m_t = 0.9m_t + 0.1g_t
+$$
+
+
+
+
+
