@@ -2952,3 +2952,90 @@ Therefore bias correction gradually becomes irrelevant.
 
 That is also why Adam only needs this correction strongly at the beginning.
 
+Exactly the same logic applies to the second moment:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+Because:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad \qquad$ the total accumulated weight after $t$ steps is:
+
+$$
+1 - \beta_2^t
+$$
+
+so:
+
+$$
+\hat{v_t} = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+Because:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad$ the total accumulated weight after $t$ steps is:
+
+$$
+1 - \beta_2^t
+$$
+
+So:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+That effect is even more dramatic for:
+
+$$
+\beta_2 = 0.999
+$$
+
+At the first step:
+
+$$
+1 - \beta_2 = 0.001
+$$
+
+So the raw second moment is extremely small initially:
+
+$$
+v_1 = 0.001g_1^2
+$$
+
+Bias correction gives:
+
+$$
+\hat{v_1} = \frac{0.001g_1^2}{0.001}g_1^2
+$$
+
+So both corrected estimates recovers sensible scales immediately.
+
+This also explains what $t$ means in Adam. 
+
+It is not:
+
+$$
+epoch number
+$$
+
+It is:
+
+$$
+optimizer update number
+$$
+
+Every mini-batch update increases:
+
+$$
+t \rightarrow t+1
+$$
