@@ -1893,7 +1893,7 @@ Using Maclaurin Series:
 Consider the function:
 
 $$
-f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where} x = 0
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where } x = 0
 $$
 
 General form:
@@ -2057,13 +2057,48 @@ The second derivative measures curvature.
 So:
 
 $$
-\text{larger} a \Rightarrow \text{higher curvature}
+\text{larger } a \Rightarrow \text{higher curvature}
 $$
 
 and therefore, at the same displacement:
 
 $$
 \text{large curvature} \Rightarrow \text{larger gradient}
+$$
+
+Now move to two dimensions:
+
+$\qquad \qquad$ Suppose:
+
+$$
+L(\theta_1, \theta_2) = \frac{1}{2}(100 \theta_1^2 + \theta_2^2)
+$$
+
+then:
+
+$$
+\frac{\partial L}{partial \theta_1} = 100 \theta_1 \text{   and   } \frac{\partial L}{\partial \theta_2} = \theta^2 
+$$
+
+So the gradient vector is:
+
+$$
+\nabla L = \begin{bmatrix} 100\theta_1 \\ \theta_2 \end{bmatrix}
+$$
+
+Now suppose:
+
+$$
+\theta_1 = 1, \qquad \qquad \theta_2 = 1.
+$$
+
+then:
+
+$$
+$$
+\nabla L = \begin{bmatrix} 100 \\ 1 \end{bmatrix}
+$$
+
 $$
 
 To see the implementation in code.
