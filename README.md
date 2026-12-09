@@ -2077,13 +2077,16 @@ $$
 then:
 
 $$
-\frac{\partial L}{partial \theta_1} = 100 \theta_1 \text{   and   } \frac{\partial L}{\partial \theta_2} = \theta^2 
+\frac{\partial L}{partial \theta_1} = 100 \theta_1 \quad \text{   and   } \quad \frac{\partial L}{\partial \theta_2} = \theta^2 
 $$
 
 So the gradient vector is:
 
 $$
-\nabla L = \begin{bmatrix} 100\theta_1 \\ \theta_2 \end{bmatrix}
+\nabla L = \begin{bmatrix} 
+100\theta_1 \\
+\theta_2 
+\end{bmatrix}
 $$
 
 Now suppose:
@@ -2095,10 +2098,62 @@ $$
 then:
 
 $$
-$$
-\nabla L = \begin{bmatrix} 100 \\ 1 \end{bmatrix}
+\nabla L = \begin{bmatrix} 
+100 \\
+1 
+\end{bmatrix}
 $$
 
+Notice the problem.
+
+$\qquad \quad$ One direction naturally produces gradients about:
+
+$$
+100 \times
+$$
+
+$\qquad \quad$ larger than the other.
+
+But plain SGD uses one global learning rate:
+
+$$
+\eta
+$$
+
+So:
+
+$$
+\theta_{1,t+1} = \theta_{1,t} - \eta(100)
+$$
+
+and:
+
+$$
+\theta_{2,{t+1} = \theta_{2,t} - \eta(1)
+$$
+
+If you choose $\eta = 0.01$, then the first update is $-1$, while the second is only $-0.01$.
+
+So basically,
+
+$$
+\text{The steep direction moves enormously.}
+$$
+
+$\qquad \qquad \qquad \qquad$ while
+
+$$
+\text{The shallow direction barely moves.}
+$$
+
+If you choose a large learning rate so that the shallow direction moves faster, the steep direction may explode.
+
+If you choose a small learning rate so that the steep direction stays safe, the shallow direction becomes painfully slow.
+
+That is the core problem:
+
+$$
+\Rightarrow \text{One learning rate has to serve directions with very different gradient scales.}
 $$
 
 To see the implementation in code.
