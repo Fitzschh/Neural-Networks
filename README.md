@@ -2350,7 +2350,44 @@ So $m_t$ adapts relatively quick, while $v_t$ changes much more slowly.
 
 That already makes intuitive sense:
 
-$\qquad \qquad \Rightarrow$ direction can change relatively quick
-$$ $$
-$\qquad \qquad \Rightarrow$ gradient scale should usually be estimated more smoothly.
+$$
+\Rightarrow \text{direction can change relatively quick.}
+$$
+$$
+\Rightarrow \text{gradient scale should usually be estimated more smoothly.}
+$$
+
+Then Adam combines them:
+
+\theta_{t+1} = \theta_t - \eta \frac{m_t}{\sqrt{v_t} + epsilon}
+
+We have introduced this earlier, now to understand what it actually is.
+
+Ignoring bias correcting first, look what this says.
+
+The numerator:
+
+$$
+m_t
+$$
+
+$\qquad \qquad$ provides a smoothed direction.
+
+The denominator:
+
+$$
+\sqrt{v_t}
+$$
+
+$\qquad \qquad$ rescales that direction according to recent gradient magnitude.
+
+So:
+
+$$
+\text{directional memory divided with magnitude memory}
+$$
+
+gives an adaptive, smoothed update.
+
+And as we have explained earlier, $\epsilon$ exists solely for the purpose of preventing the equation into breaking, where it prevents it from dividing by zero, which is undefined. 
 
