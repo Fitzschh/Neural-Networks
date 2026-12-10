@@ -4780,4 +4780,31 @@ At $x = \mu$, the exponent is zero, so the exponential term equals 1. Consequent
 
 This is why the normalization factor decreases as the standard deviation increases.
 
+Now to form the entire Gaussian equation:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+Let's summarize their responsibilities:
+
+- $x - \mu \qquad \qquad \rightarrow \qquad \qquad$ Measures displacement from the mean.
+- $(x - \mu)^2 \qquad \qquad \rightarrow \qquad \qquad$ Removes the sign and measures squared displacement.
+- $2\sigma^2 \qquad \qquad \rightarrow \qquad \qquad$ Scales the displacement according to the spread.
+- $e \qquad \qquad \rightarrow \qquad \qquad$ Makes density decrease away from the mean.
+- $\frac{1}{\sigma\sqrt{2\pi}} \qquad \qquad \rightarrow \qquad \qquad$ Normalizes the distribution.$
+
+Note that:
+
+$f(x)$ is a probability density, not the probability of obtaining exactly $x$. Probabilities are calculated from areas under the curve.
+
+#### <ins>Gaussian Probabilities in t-SNE</ins>
+
+Now we understand the role of Gaussian distribution in t-SNE itself.
+
+The central idea is:
+
+$$
+\text{t-SNE uses Gaussian-shaped functions to measure how strongly one data point is associated with its neighboring data points.}
+$$
 
