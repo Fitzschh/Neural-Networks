@@ -63,6 +63,7 @@ The project also encourages the use and need for low level implementations of se
       - [Mini-Batch Gradient Descent](#mini-batch-gradient-descent)
       - [SGD with Momentum](#sgd-with-momentum)
       - [Root Mean Square Propagation](#root-mean-square-propagation)
+      - [Adam Optimizer](#adam-optimizer)
 
 ## Chapter I
 
@@ -1892,7 +1893,7 @@ Using Maclaurin Series:
 Consider the function:
 
 $$
-f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where} x = 0
+f(x) = \frac{1}{1 - x}. \qquad \qquad \qquad \qquad \text{where } x = 0
 $$
 
 General form:
@@ -1948,7 +1949,7 @@ $$
 Hence,
 
 $$
-\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \dots
+\frac{1}{1 - x} = 1 + x + x^2 + x^3 + \cdots
 $$
 
 Substitute:
@@ -1960,10 +1961,200 @@ $$
 then:
 
 $$
-\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \dots
+\frac{1}{1 - \beta} = 1 + \beta + \beta^2 + \beta^3 + \cdots
 $$
 
 As such we are able to prove the equation through Maclaurin series. 
+
+Note that:
+
+$$
+\Rightarrow \text{Different directions in the loss landscape can have very different curvature.}
+$$
+
+That sounds abstract, so start with one dimension.
+
+Suppose the loss near some regions looks like:
+
+$$
+L(\theta) = \frac{1}{2}a\theta^2
+$$
+
+Then its gradients is:
+
+$$
+\frac{\partial L}{\partial \theta} = a\theta
+$$
+
+The constant $a$ controls how sharply the curve bends.
+
+If:
+
+$$
+a = 1
+$$
+
+then:
+
+$$
+L(\theta) = \frac{1}{2}\theta^2
+$$
+
+If:
+
+$$
+a = 100
+$$
+
+then:
+
+$$
+L(\theta) = 50\theta^2
+$$
+
+The second one is much steeper.
+
+At the same parameter value, say:
+
+$$
+\theta = 1
+$$
+
+the gradients are:
+
+$$
+g = 1
+$$
+
+for the first curve.
+
+but:
+
+$$
+g = 100
+$$
+
+for the second.
+
+So even though the parameter displacement is the same, the gradient scale is completely different.
+
+$\qquad \qquad$ That is what curvature does.
+
+For a quadratic function:
+
+$$
+L(\theta) = \frac{1}{2}a\theta^2
+$$
+
+$\qquad \qquad$ the second derivative is:
+
+$$
+\frac{d^2 L}{d\theta^2} = a
+$$
+
+The second derivative measures curvature.
+
+So:
+
+$$
+\text{larger } a \Rightarrow \text{higher curvature}
+$$
+
+and therefore, at the same displacement:
+
+$$
+\text{large curvature} \Rightarrow \text{larger gradient}
+$$
+
+Now move to two dimensions:
+
+$\qquad \qquad$ Suppose:
+
+$$
+L(\theta_1, \theta_2) = \frac{1}{2}(100 \theta_1^2 + \theta_2^2)
+$$
+
+then:
+
+$$
+\frac{\partial L}{partial \theta_1} = 100 \theta_1 \quad \text{   and   } \quad \frac{\partial L}{\partial \theta_2} = \theta^2 
+$$
+
+So the gradient vector is:
+
+$$
+\nabla L = \begin{bmatrix} 
+100\theta_1 \\
+\theta_2 
+\end{bmatrix}
+$$
+
+Now suppose:
+
+$$
+\theta_1 = 1, \qquad \qquad \theta_2 = 1.
+$$
+
+then:
+
+$$
+\nabla L = \begin{bmatrix} 
+100 \\
+1 
+\end{bmatrix}
+$$
+
+Notice the problem.
+
+$\qquad \quad$ One direction naturally produces gradients about:
+
+$$
+100 \times
+$$
+
+$\qquad \quad$ larger than the other.
+
+But plain SGD uses one global learning rate:
+
+$$
+\eta
+$$
+
+So:
+
+$$
+\theta_{1,t+1} = \theta_{1,t} - \eta(100)
+$$
+
+and:
+
+$$
+\theta_{2,{t+1} = \theta_{2,t} - \eta(1)}
+$$
+
+If you choose $\eta = 0.01$, then the first update is $-1$, while the second is only $-0.01$.
+
+So basically,
+
+$$
+\text{The steep direction moves enormously.}
+$$
+
+$\qquad \qquad \qquad \qquad$ while
+
+$$
+\text{The shallow direction barely moves.}
+$$
+
+If you choose a large learning rate so that the shallow direction moves faster, the steep direction may explode.
+
+If you choose a small learning rate so that the steep direction stays safe, the shallow direction becomes painfully slow.
+
+That is the core problem:
+
+$$
+\Rightarrow \text{One learning rate has to serve directions with very different gradient scales.}
+$$
 
 To see the implementation in code.
 
@@ -2218,3 +2409,1187 @@ After implementing this optimizer, the network was able to converge much earlier
 ![RMSProp Graph](graphs/RMSProp_Accuracy_vs_Epoch_20_to_200.png)
 
 Now we have successfully implemented an algorithm that tracks the change on the network by magnitude. Momentum tracks direction, RMSProp tracks magnitude. 
+
+#### <ins>Adam Optimizer</ins>
+
+As for this project's last optimizer algorithm, we introduce **Adam Optimizer**, where it basically stands for **Adaptive Moment Estimation**. Notice earlier, we mentioned that Adam has both $m_t$ and $v_t$, now we will tackle why this optimizer has both.
+
+So basically, Adam is an optimizer with a combination of both first-moment memory and the second moment memory with bias correction.
+
+But there is an important correction to keep in mind, Adam does not literally use your classical Momentum recurrence. Adam uses an exponential moving average of the gradients.
+
+Start with the gradient at optimization step $t$:
+
+$$
+g_t
+$$
+
+Adam creates two memories.
+
+$\qquad \qquad \qquad$ The first is:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+This tracks the signed gradient tendency.
+
+$\qquad \qquad \qquad$ The second is:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+This tracks the squared gradient tendency.
+
+So conceptually:
+
+$$
+m_t \Rightarrow \text{where have gradients tended to point?}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_t \Rightarrow \text{how large have gradients tended to be?}
+$$
+
+You have already implemented both:
+
+For example,
+
+$\qquad \qquad$ If:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ then:
+
+$$
+m_t = 0.9m_t + 0.1g_t
+$$
+
+If the gradients repeatedly point positively.
+
+$$
++, +, +, +
+$$
+
+$\qquad \qquad$ then $m_t$ becomes positive.
+
+If they alternate:
+
+$$
++, -, +, -
+$$
+
+$\qquad \qquad$ they partially cancel.
+
+So this gives Adam directional smoothing. 
+
+But notice the difference from the classical Momentum being implemented.
+
+In classical Momentum:
+
+$$
+v_t = \beta v_{t-1} + g_t
+$$
+
+$\qquad \qquad$ versus:
+
+In Adam first moment:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+The factor:
+
+$$
+1 - \beta_1
+$$
+
+is crucial.
+
+It makes $m_t$ behave like a weighted average, rather than an accumulating velocity whose scale can approach:
+
+$$
+\frac{g}{1 - \beta}
+$$
+
+Now the second memory is essentially the RMSProp mechanism being implemented:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+$\qquad \qquad$ typical Adam values are:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ and:
+
+$$
+\beta_2 = 0.999
+$$
+
+So $m_t$ adapts relatively quick, while $v_t$ changes much more slowly.
+
+That already makes intuitive sense:
+
+$$
+\Rightarrow \text{direction can change relatively quick.}
+$$
+$$
+\Rightarrow \text{gradient scale should usually be estimated more smoothly.}
+$$
+
+Then Adam combines them:
+
+$$
+\theta_{t+1} = \theta_t - \eta \frac{m_t}{\sqrt{v_t} + epsilon}
+$$
+
+We have introduced this earlier, now to understand what it actually is.
+
+Ignoring bias correcting first, look what this says.
+
+The numerator:
+
+$$
+m_t
+$$
+
+$\qquad \qquad$ provides a smoothed direction.
+
+The denominator:
+
+$$
+\sqrt{v_t}
+$$
+
+$\qquad \qquad$ rescales that direction according to recent gradient magnitude.
+
+So:
+
+$$
+\text{directional memory divided with magnitude memory}
+$$
+
+gives an adaptive, smoothed update.
+
+And as we have explained earlier, $\epsilon$ exists solely for the purpose of preventing the equation into breaking, where it prevents it from dividing by zero, which is undefined. 
+
+Recall that:
+
+Momentum answered $\Rightarrow$ which directions are consistently useful?
+
+while 
+
+RMSProp answered $\Rightarrow$ how large are gradients for each parameter?
+
+Now Adam asks:
+
+$$
+\Rightarrow \text{Can we use both pieces of information at once?}
+$$
+
+However, there is a new mathematical problem.
+
+At initialization:
+
+$$
+m_0 = 0
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+v_0 = 0
+$$
+
+Suppose the first gradient is:
+
+$$
+g_1 = 0.5
+$$
+
+$\qquad \qquad \qquad$ with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad \qquad$ we get:
+
+$$
+m_1 = 0.9(0) + 0.1(0.5)
+$$
+
+So:
+
+$$
+m_1 = 0.05
+$$
+
+But the gradient itself was:
+
+$$
+0.5
+$$
+
+Our moving average is initially much too small because it began from zero.
+
+The same thing happens to the second moment.
+
+With:
+
+$$
+\beta_2 = 0.999
+$$
+$$
+v_1 = 0.999(0) + 0.001(0.5^2)
+$$
+
+Since:
+
+$$
+0.5^2 = 0.25
+$$
+
+$\qquad \qquad \qquad$ we get:
+
+$$
+v_1 = 0.00025
+$$
+
+Again, this is strongly pulled toward zero.
+
+This phenomenon is called:
+
+$$
+\text{initialization bias toward zero.}
+$$
+
+and this is where Adam introduces something RMSProp normally doesn't require in this form:
+
+$$
+\text{bias correction}
+$$
+
+Adam computes:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+$\qquad \quad$ then the actual Adam update is:
+
+$$
+\theta_{t+1} = \theta_t - \eta \frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+That is the complete Adam optimizer algorithm.
+
+Now why does Adam use:
+
+$$
+1 - \beta_1^t
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+1 - \beta_2^t
+$$
+
+for the bias correction.
+
+Start only with the first moment:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+and initialize:
+
+$$
+m_0 = 0
+$$
+
+Now expand the first few steps:
+
+At $t=1$:
+
+$$
+m_1 = \beta_1 m_0 + (1 - \beta_1)g_1
+$$
+
+since:
+
+$$
+m_0 = 0
+$$
+
+$\qquad \qquad$ we get:
+
+$$
+m_1 = (1 - \beta_1)g_1
+$$
+
+So immediately we can see the problem:
+
+If:
+
+$$
+\beta_1 = 0.9
+$$
+
+then:
+
+$$
+m_1 = 0.1g_1
+$$
+
+$\qquad \qquad$ the estimate is only 10% of the first gradient.
+
+Now go to:
+
+$$
+t = 2
+$$
+
+we have:
+
+$$
+m_2 = \beta_1 m_1 + (1 - \beta_1)g_2
+$$
+
+Substitute:
+
+$$
+m_1 = (1 - \beta_1)g_1
+$$
+
+then:
+
+$$
+m_2 = \beta_1(1 - \beta_1)g_1 + (1 - \beta_1)g_2
+$$
+
+Factor out:
+
+$$
+1 - \beta_1
+$$
+
+So:
+
+$$
+m_2 = (1 - \beta_1)(\beta_1 g_1 + g_2).
+$$
+
+Now at t = 3:
+
+$$
+m_3 = \beta_1 m_2 + (1 - \beta_1)g_3
+$$
+
+Substitute the expression for $m_2$:
+
+$$
+m_3 = \beta_1 (1 - \beta_1)(\beta_1 g_1 + g_2) + (1 - \beta_1)g_3
+$$
+
+Expand:
+
+$$
+m_3 = (1 - \beta_1)(\beta_1^2g_1 + \beta_1g_2 + g_3)
+$$
+
+So the general pattern is:
+
+$$
+m_t = (1 - \beta_1)(\beta_1^{t-1}g_1 + \beta_1^{t-2}g_2 + \cdots + g_t)
+$$
+
+Now, what do all those weights add up to?
+
+The weights are:
+
+$$
+(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1
+$$
+
+Inside the parenthesis is a finite geometric series:
+
+$$
+1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+
+Its sum is:
+
+$$
+\frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+Multiply by the outside factor:
+
+$$
+1 - \beta_1
+$$
+
+Then:
+
+$$
+(1 - \beta_1)\frac{1 - \beta_1^t}{1 - \beta_1} = 1 - \beta_1^t
+$$
+
+The total weight assigned to actual observed gradients after 1 steps is not yet:
+
+$$
+1
+$$
+
+It is only:
+
+$$
+1 - \beta_1^t
+$$
+
+The missing weight:
+
+$$
+\beta_1^t
+$$
+
+$\qquad \qquad$ is effectively still attached to the initial value:
+
+$$
+m_0 = 0
+$$
+
+That is why the estimate is biased toward zero.
+
+So Adam corrects it by dividing by the total weight that has actually accumulated:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+Now the effective weights sum to:
+
+$$
+1
+$$
+
+That is the entire logic of first-moment bias correction. 
+
+$\qquad \qquad$ For example, with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad \qquad \qquad$ at:
+
+$$
+t = 1
+$$
+
+$\qquad \qquad$ the accumulated weight is:
+
+$$
+1 - 0.9^1 = 0.1
+$$
+
+$\qquad \qquad \qquad$ So:
+
+$$
+\hat{m_1} = \frac{0.1g_1}{0.1} = g_1
+$$
+
+At $t = 2$:
+
+$$
+1 - 0.9^2 = 1 - 0.81 = 0.19
+$$
+
+So Adam divides:
+
+$$
+m_2
+$$
+
+$\qquad \qquad \qquad \qquad$ by:
+
+$$
+0.19
+$$
+
+At later steps:
+
+$$
+\beta_1^t \Rightarrow 0
+$$
+
+$\qquad \qquad \qquad \qquad$ so:
+
+$$
+1 - \beta_1^t \Rightarrow 1
+$$
+
+Therefore bias correction gradually becomes irrelevant.
+
+That is also why Adam only needs this correction strongly at the beginning.
+
+Exactly the same logic applies to the second moment:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+Because:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad \qquad$ the total accumulated weight after $t$ steps is:
+
+$$
+1 - \beta_2^t
+$$
+
+so:
+
+$$
+\hat{v_t} = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+Because:
+
+$$
+v_0 = 0
+$$
+
+$\qquad \qquad$ the total accumulated weight after $t$ steps is:
+
+$$
+1 - \beta_2^t
+$$
+
+So:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+That effect is even more dramatic for:
+
+$$
+\beta_2 = 0.999
+$$
+
+At the first step:
+
+$$
+1 - \beta_2 = 0.001
+$$
+
+So the raw second moment is extremely small initially:
+
+$$
+v_1 = 0.001g_1^2
+$$
+
+Bias correction gives:
+
+$$
+\hat{v_1} = \frac{0.001g_1^2}{0.001}g_1^2
+$$
+
+So both corrected estimates recovers sensible scales immediately.
+
+This also explains what $t$ means in Adam. 
+
+It is not:
+
+$$
+\text{epoch number}
+$$
+
+It is:
+
+$$
+\text{optimizer update number}
+$$
+
+Every mini-batch update increases:
+
+$$
+t \rightarrow t+1
+$$
+
+For instance, we have a batch size of:
+
+$$
+12
+$$
+
+$\qquad \qquad \qquad$ and:
+
+$$
+60,000
+$$
+
+$\qquad \qquad$ training images, you perform:
+
+$$
+\frac{60,000}{12} = 5,000
+$$
+
+$\qquad \qquad$ optimizer updates per epoch.
+
+So after only one epoch:
+
+$$
+t = 5,000
+$$
+
+That means:
+
+$$
+\beta_1^{5000}
+$$
+
+$\qquad \qquad \qquad$ and:
+
+\beta_2^{5000}
+
+$\qquad \qquad$ are already dramatically smaller than at initialization. 
+
+The complete Adam sequence is therefore:
+
+$$
+g_t
+$$
+
+then:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+then:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+then correct both:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+and finally:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+The important conceptual point is:
+
+$$
+\text{bias correction does not add new information}
+$$
+
+It simply compensates for the fact that both moving averages started artificially at zero.
+
+To clarify:
+
+$\qquad \qquad$ call the finite sum
+
+$$
+S = 1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+
+Now multiply every term by $\beta_1$:
+
+$$
+\beta_1 S = \beta_1 + \beta_1^2 + \beta_1^3 + \cdots + \beta_1^t
+$$
+
+Notice what happened to the last power. Originally the last term was 
+
+$$
+\beta_1^{t-1}
+$$
+
+Multiplying it by another \beta_1 gives:
+
+\beta_1 \times \beta_1^{t-1} = \beta_1^t
+
+Now place the two expressions underneath each other:
+
+$$
+S = 1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}
+$$
+$$
+\beta_1S = \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1} + \beta_1^t
+$$
+
+Subtract the second equation from the first:
+
+$$
+S - \beta_1S
+$$
+
+On the right-hand side, almost everything cancels:
+
+$$
+(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}) - (\beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1} + \beta_1^t)
+$$
+
+The $\beta_1$'s cancel
+The $\beta_1^2$'s cancel
+
+All the way through
+
+$$
+\beta_1^{t-1}
+$$
+
+What remains is:
+
+$$
+1 - \beta_1^t
+$$
+
+So now we have:
+
+$$
+S - \beta_1S = 1 - \beta_1^t
+$$
+
+Factor $S$ on the left:
+
+$$
+S(1 - \beta_1) = 1 - \beta_1^t
+$$
+
+$\qquad \qquad$ Now we want $S$ alone.
+
+So we divide both sides by
+
+$$
+1 - \beta_1
+$$
+
+That gives:
+
+$$
+S = \frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+Now that we know:
+
+$$
+(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1}) = \frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+
+then:
+
+$\qquad \quad$ From:
+
+$$
+(1 - \beta_1)(1 + \beta_1 + \beta_1^2 + \cdots + \beta_1^{t-1})
+$$
+
+$\qquad \qquad$ to:
+
+$$
+= (1 - \beta_1)\frac{1 - \beta_1^t}{1 - \beta_1}
+$$
+$$
+= 1 - \beta_1^t
+$$
+
+The first moment memory is:
+
+$$
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)g_t
+$$
+
+$\qquad \qquad \qquad$ with
+
+$$
+m_0 = 0
+$$
+
+When we expand it, we get:
+
+$$
+m_t = (1 - \beta_1)(\beta_1^{t-1}g_1 + \beta_1^{t-2}g_2 + \cdots + g_t)
+$$
+
+So $m_t$ is the weighted combination of all gradients seen so far.
+
+The important questions is:
+
+$$
+\Rightarrow \text{Do all those weights add up to 1?}
+$$
+
+We just proved that they add up to
+
+$$
+1 - \beta_1^t
+$$
+
+That means:
+
+$$
+\text{the gradient weights initially sum to less than 1}
+$$
+
+For example, with:
+
+$$
+\beta_1 = 0.9
+$$
+
+$\qquad \qquad$ at the first step,
+
+$$
+1 - \beta_1^1 = 1 - 0.9 = 0.1
+$$
+
+So the actual gradients currently have only 10% of the total possible weight.
+
+$\qquad \qquad$ Where did the other 90% go?
+
+It is effectively attached to the initial condition:
+
+$$
+m_0 = 0
+$$
+
+That is the source of the bias.
+
+$\qquad \qquad$ So:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+Rescales the weighted average so that the effective weights sum to 1.
+
+$\qquad \qquad$ For the first step:
+
+$$
+m_1 = 0.05
+$$
+
+$\qquad \qquad$ and:
+
+$$
+1 - \beta_1^1 = 0.1
+$$
+
+Therefore:
+
+$$
+\hat{m_t} = \frac{0.05}{0.1} = 0.5
+$$
+
+And that recovers:
+
+$$
+g_1 = 0.5
+$$
+
+So bias correction is not inventing a larger gradient.
+
+It is saying:
+
+$$
+\Rightarrow \text{Our moving average is artificially small because it started at zero. Divide out the missing accumulated weight.}
+
+$\qquad \qquad$ The exact same issue happens with the second moment:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+$\qquad \qquad$ with:
+
+$$
+v_0 = 0
+$$
+
+Its gradient-squared weights sum to:
+
+$$
+1 - \beta_2^t
+$$
+
+So Adam corrects it using:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+This correction is especially important for the second moment because Adam commonly uses:
+
+$$
+\beta_2 = 0.999
+$$
+
+$\qquad \qquad$ At $t = 1$:
+
+$$
+1 - \beta_2 = 0.001
+$$
+
+So without correction, the first second-moment estimate contains only:
+
+$$
+0.1%
+$$
+
+$\qquad \qquad$ actual gradient squared weight.
+
+Suppose again:
+
+$$
+g_1 = 0.5
+$$
+
+$\qquad \qquad$ Then:
+
+$$
+g_1^2 = 0.25
+$$
+
+Raw second moment:
+
+$$
+v_1 = 0.999(0) + 0.001(0.25)
+$$
+$$
+v_1 = 0.00025
+$$
+
+That looks tiny compared with the actual squared gradient:
+
+$$
+0.25
+$$
+
+Bias correction gives:
+
+$$
+\hat{v_1} = \frac{0.00025}{1 - 0.999}
+$$
+$$
+\hat{v_1} = \frac{0.00025}{0.001}
+$$
+$$
+\hat{v_1} = 0.25
+$$
+
+Again, we recover the proper scale.
+
+So the full reason Adam needs bias correction is:
+
+$$
+m_0 = v_0 = 0
+$$
+
+$\qquad \qquad$ causes the early moving averages to contain an artificial contribution from zero.
+
+$\qquad \qquad \qquad$ That makes:
+
+$$
+m_t
+$$
+
+$\qquad \qquad$ and:
+
+$$
+v_t
+$$
+
+$\qquad \qquad$ too small during the early optimization steps.
+
+The missing accumulated weight is exactly:
+
+$$
+\beta_1^t
+$$
+
+$\qquad \qquad$ for the first moment and:
+
+$$
+\beta_2^t
+$$
+
+$\qquad$ for the second moment.
+
+Therefore the actual observed-gradient weight is:
+
+$$
+1 - \beta_1^t
+$$
+
+$\qquad \qquad$ and:
+
+$$
+1 - \beta_2^t
+$$
+
+So Adam normalizes by those quantities:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+$\qquad \qquad$ and then uses:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+The important conceptual chain is:
+
+$$
+\text{initialize memory at zero}
+$$
+$$
+\downarrow
+$$
+$$
+\text{early moving averages are pulled toward zero}
+$$
+$$
+\downarrow
+$$
+$$
+\text{their weights sum to } 1 - \beta^t \text{instead of} 1
+$$
+$$
+\downarrow
+$$
+$$
+\text{divide by } 1 - \beta^t
+$$
+$$
+\downarrow
+$$
+$$
+\text{restore the correct scale.}
+$$
+
+For the implementation on [commit `cb3256f`](https://github.com/Fitzschh/Neural-Networks/commits/cb3256f) in `adam_implementation.py`
+
+```
+n = 0.001
+beta1 = 0.9
+beta2 = 0.999
+t = 0
+epsilon = 1e-8
+
+m_M = np.zeros_like(M)
+m_b = np.zeros_like(b)
+m_M2 = np.zeros_like(M2)    
+m_b2 = np.zeros_like(b2)
+m_OL = np.zeros_like(OL)
+m_b3 = np.zeros_like(b3)
+
+v_M = np.zeros_like(M)
+v_b = np.zeros_like(b)
+v_M2 = np.zeros_like(M2)
+v_b2 = np.zeros_like(b2)
+v_OL = np.zeros_like(OL)
+v_b3 = np.zeros_like(b3)
+```
+
+The following hyperparameters were initialized, along with the initial state of the memory at zero.
+
+Then the complete Adam implementation:
+
+```
+
+        t += 1
+
+        #Actual Adam implementation mathematics
+
+        m_M = beta1 * m_M + (1 - beta1) * dLdM
+        m_b = beta1 * m_b + (1 - beta1) * dLdb
+        m_M2 = beta1 * m_M2 + (1 - beta1) * dLdM2
+        m_b2 = beta1 * m_b2 + (1 - beta1) * dLdb2
+        m_OL = beta1 * m_OL + (1 - beta1) * dLdOL
+        m_b3 = beta1 * m_b3 + (1 - beta1) * dLdb3
+
+        v_M = beta2 * v_M + (1 - beta2) * (dLdM ** 2)
+        v_b = beta2 * v_b + (1 - beta2) * (dLdb ** 2)
+        v_M2 = beta2 * v_M2 + (1 - beta2) * (dLdM2 ** 2)
+        v_b2 = beta2 * v_b2 + (1 - beta2) * (dLdb2 ** 2)
+        v_OL = beta2 * v_OL + (1 - beta2) * (dLdOL ** 2)
+        v_b3 = beta2 * v_b3 + (1 - beta2) * (dLdb3 ** 2)
+
+        #Bias correction equations
+        m_M_hat = m_M / (1 - beta1 ** t)
+        m_b_hat = m_b / (1 - beta1 ** t)
+        m_M2_hat = m_M2 / (1 - beta1 ** t)
+        m_b2_hat = m_b2 / (1 - beta1 ** t)
+        m_OL_hat = m_OL / (1 - beta1 ** t)
+        m_b3_hat = m_b3 / (1 - beta1 ** t)
+
+        v_M_hat = v_M / (1 - beta2 ** t)
+        v_b_hat = v_b / (1 - beta2 ** t)
+        v_M2_hat = v_M2 / (1 - beta2 ** t)
+        v_b2_hat = v_b2 / (1 - beta2 ** t)
+        v_OL_hat = v_OL / (1 - beta2 ** t)
+        v_b3_hat = v_b3 / (1 - beta2 ** t)
+
+
+        #Parameter updates for Adam
+
+        M = M - n * m_M_hat / (np.sqrt(v_M_hat) + epsilon)
+        b = b - n * m_b_hat / (np.sqrt(v_b_hat) + epsilon)
+        M2 = M2 - n * m_M2_hat / (np.sqrt(v_M2_hat) + epsilon)
+        b2 = b2 - n * m_b2_hat / (np.sqrt(v_b2_hat) + epsilon)
+        OL = OL - n * m_OL_hat / (np.sqrt(v_OL_hat) + epsilon)
+        b3 = b3 - n * m_b3_hat / (np.sqrt(v_b3_hat) + epsilon)
+
+    # Learning-rate decay
+    #n = n * 0.985
+```
+
+Notice that the decaying learning rate $\eta \times 98.5%$ is commented out on the code, that is because Adam scales the parameter updates adaptively.
+
+After testing the newly implemented optimizer algorithm, the network has come to a point where it is much stable in performance.
+
+![Adam Graph](graphs/Adam_Implementation_Epoch_vs_Accuracy_20_to_200.png)
+
+Now the overall performance is stabler and less volatile than how RMSProp and Momentum did as a standalone. 
+
