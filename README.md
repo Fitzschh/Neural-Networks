@@ -4910,3 +4910,142 @@ Now these are conditional probabilities.
 Interpretation: Given reference image A, B receives approximately 93.24% of the probability among these two candidate neighbors.
 
 #### Perplexity
+
+Now how do we choose the Gaussian bandwidth $\sigma_i$?
+
+- A small bandwidth makes the Gaussian narrow, emphasizing very close neighbors.
+- A large bandwidth makes it wider, giving more distant neighbors meaningful similarity.
+
+t-SNE addresses this using a parameter called perplexity.
+
+Before introducing its mathematical definition, I want to establish one intuition:
+
+If we increase the Gaussian bandwidth while keeping the distance fixed, what happens to the similarities of more distant points?
+
+t-SNE needs a way to choose an appropriate Gaussian bandwidth for each reference point.
+
+It uses **perplexity**.
+
+Perplexity can be understood intuitively as the effective number of neighbors that t-SNE considers important around a particular point.
+
+For example:
+
+- Perplexity 5: a relatively small neighborhood.
+- Perplexity 30: a broader neighborhood.
+- Perplexity 50: a broader neighborhood still.
+
+These are illustrative settings, not exact counts of neighbors that will be retained.
+
+Imagine two MNIST images:
+
+- Image A is surrounded by many similar handwritten digits.
+- Image B is relatively isolated, with only a few nearby images.
+
+Using exactly the same Gaussian bandwidth for both might not describe their local neighborhoods equally well.
+
+Instead, t-SNE adjusts the bandwidth for each point to achieve a specified perplexity. It does this using a numerical search, commonly binary search.
+
+Mathematically it is:
+
+$$
+Perp(P_i) = 2^{H(P_i)}
+$$
+
+where H(P_i) is the Shannon entropy of the conditional probability distribution around point $i$.
+
+To understand, suppose we have two reference images.
+
+Image A - Probability distributed among 10 neighbors
+
+For simplicity, assume each neighbor has an equal probability:
+
+$$
+p_j = 0.1
+$$
+
+All 10 neighbors contribute equally to the neighborhood.
+
+Image B - Probability concentrated on 2 neighbors
+
+Suppose two neighbors have probabilities of 0.5 each, while the remaining neighbors have probabilities close to zero.
+
+Most of the probability is concentrated on just two neighbors.
+
+Therefore:
+
+- Image A has a broader effective neighborhood.
+- Image B has a narrower effective neighborhood.
+
+<ins>**Introducing Entropy**</ins>
+
+This is precisely what Shannon entropy measures: how spread out or concentrated a probability distribution is.
+
+$$
+H(P_i) = -\sum_jp_{j|i}log_2(p_{j|i})
+$$
+
+We use base-2 logarithms here, so entropy is measured in bits. Let's calculate it for Image A.
+
+Since all 10 probabilities equal to 0.1:
+
+$$
+H(P_A) = -10(0.1log_20.1)
+$$
+
+Given:
+
+$$
+log_2(0.1) \approx -3.3219
+$$
+
+Therefore:
+
+$$
+H(P_A) \approx 3.3219
+$$
+
+And its perplexity is:
+
+$$
+Perp(P_A) = 2^{3.3219}
+$$
+$$
+Perp(P_A) \approx 10
+$$
+
+This is why perplexity is interpreted as the effective number of neighbors.
+
+What this means for t-SNE
+
+Consider this table:
+
+| Probability distribution $\qquad \qquad$ | Entropy | Perplexity |
+|:---|:---:|---:|
+| 10 equally likely neighbors | 3.322 | 10 |
+| 4 equally likely neighbors | 2 | 4 |
+| 2 equally likely neighbors | 1 | 2 |
+
+The more evenly probability is distributed across neighbors, the higher the entropy and perplexity.
+
+The more concentrated it is on a few neighbors, the lower the entropy and perplexity.
+
+Note that perplexity is an effective neighborhood size, not a strict limit on how many points t-SNE considers.
+
+What do we do when we want to get higher perplexity? Simply increase the Gaussian bandwidth $(\sigma_i)$.
+
+The reasoning is simple:
+1. Increasing $\sigma_i$ makes the Gaussian wider.
+2. More distant points retain higher similarity values.
+3. After normalization, probability becomes less concentrated among only the closest neighbors.
+4. The effective neighborhood generally becomes broader.
+5. Entropy and perplexity increase.
+
+The relationship we're establishing is:
+
+$$
+\sigma_i \uparrow \Rightarrow H(P_i) \uparrow \Rightarrow Perp(P_i) \uparrow
+$$
+
+This is the general behavior for a fixed set of distances.
+
+#### <ins>Joint Probabilities</ins>
