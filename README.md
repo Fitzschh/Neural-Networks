@@ -4261,6 +4261,8 @@ One way of interpreting this experiment is simply that, the problem the network 
 
 ### <ins>t-SNE</ins>
 
+t-SNE is a visualization technique commonly used to visualize high dimension data into smaller ones, which are mostly 2-D's and 3-D's. This fits with our project as we are mostly dealing with high-dimensional data. Through this, we should be able to visualize our high-dimensional network into a simple 3-D or 2-D visualization of it.
+
 #### <ins>Dimensionality Reduction</ins>
 
 Recall that we have a 784-dimensional vector in our input.
@@ -4270,14 +4272,14 @@ x = \begin{bmatrix}
 x_1 \\
 x_2 \\
 \vdots \\
-x_784
+x_{784}
 \end{bmatrix}
 $$
 
 Therefore:
 
 $$
-x \epsilon \mathbb{R}^{784}
+x \in \mathbb{R}^{784}
 $$
 
 We call it a 784-dimensional vector because it contains 784 independent coordinates.
@@ -4287,7 +4289,7 @@ Now suppose we want to visualize 1,000 sample images.
 We should be getting:
 
 $$
-X \epsilon \mathbb{R}^{1000\times784}
+X \in \mathbb{R}^{1000\times784}
 $$
 
 That means we have 1,000 images, each described by 784 features.
@@ -4317,5 +4319,91 @@ Now we can simply strip off the data of 781 individual coordinates just to have 
 Now suppose we want to retain most information or data that the original 784-dimensional vector we initially had contains.
 
 What we need to do is to understand the relationships between such points and potentially replicate it at a smaller scale. 
+
+#### <ins>Euclidean Distance</ins>
+
+What is next would be to understand how t-SNE determines which images are similar to one another.
+
+We start with understanding distance in a multidimensional space.
+
+So what does distance mean mathematically?
+
+Imagine two points on a two-dimensional coordinate system:
+
+$$
+A(2, 1) \qquad and \qquad B(5, 3)
+$$
+
+We can calculate the distance between two points using the Euclidean distance formula:
+
+$$
+d(A, B) = \sqrt{(x_2 - x_1)^2+(y_2 - y_1)^2}
+$$
+
+For our example:
+
+$$
+A = (2, 1), \qquad \qquad B = (5, 3)
+$$
+
+Substituting:
+
+$$
+d(A, B) = \sqrt{(5 - 2)^2+(3 - 1)^2}
+$$
+$$
+= \sqrt{3^2 + 2^2}
+$$
+$$
+= \sqrt{13} \approx 3.606
+$$
+
+So the distance between A and B is approximately 3.606 units.
+
+So what happens when we have more dimensions?
+
+For three dimensions:
+
+$$
+d(A, B) = \sqrt{(x_2 - x_1)^2+(y_2 - y_1)^2+(z_2 - z_1)^2}
+$$
+
+For 784 dimensions, we simply extend the summation:
+
+$$
+d(A, B) = \sqrt{\sum_{i=1}^{784}(A_i - B_i)^2}
+$$
+
+The fundamental idea of distance haven't changed. We have only increased the number of coordinates involved.
+
+Now does this mean we can represent the relationship of points through their respective distances? Could be, but not in this case. Imagine if a slightly shifted image is presented with the same classification as the first one. Despite being the same number, there exists a relatively noticeable gap between them. 
+
+Which is why we want to lean towards t-SNE rather than simply calculating Euclidean distances and plot them accordingly.
+
+t-SNE attempts to preserve **local neighborhood relationships** when mapping high-dimensional data into a lower-dimensional space.
+
+Basically:
+- It examines which samples are similar to one another.
+- It represents those similarities as probabilities.
+- It constructs a lower-dimensional representation that attempts to preserve those relationships.
+
+If we were to represent how distance correlates to similarity, suppose we have:
+
+Suppose we have three images of points $A$, $B$, and $C$.
+
+And they have distances of:
+
+$$
+A \text{ and }B \qquad \rightarrow 2
+$$
+$$
+A \text{ and }C \qquad \rightarrow 15
+$$
+
+We can say that $A$ and $B$ is relatively close than $A$ and $C$ simply based on their Euclidean distance.
+
+The smaller the Euclidean distance, the more similar the vectors are according to this particular distance measure.
+
+However, this does not necessarily mean they represent the same handwritten digit.
 
 
