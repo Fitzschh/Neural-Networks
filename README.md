@@ -4633,7 +4633,7 @@ For a Gaussian distribution, approximately:
 |:---|---:|
 | $\mu - \sigma$ to $\mu + \sigma$ | 68% |
 | $\mu - 2\sigma$ to $\mu + 2\sigma$ | 95% |
-| S\mu - 3\sigma$ to $\mu + 3\sigma$ | 99.7% |
+| $\mu - 3\sigma$ to $\mu + 3\sigma$ | 99.7% |
 
 Let us use our example:
 
@@ -4807,4 +4807,75 @@ The central idea is:
 $$
 \text{t-SNE uses Gaussian-shaped functions to measure how strongly one data point is associated with its neighboring data points.}
 $$
+
+Let us first start with one reference image.
+
+Imagine we have three MNIST images:
+
+- A: (reference image)
+- B: (another image that is identical to A)
+- C: (an image that is numerically farther from A)
+
+For simplicity, suppose their Euclidean distances from A are:
+
+| Image | $\qquad \qquad \qquad$ Distance from A |
+|:---|---:|
+| B | 2 |
+| C | 5 |
+
+We want to convert these distances into similarity values.
+
+A Gaussian function gives us a way to do that:
+
+$$
+s_{j|i} = e(-\frac{d(x_i,x_j)^2}{2\sigma_i^2})
+$$
+
+Here:
+
+- $x_i$: reference image A.
+- $x_j$: another image, B or C.
+- $d(x_i, x_j)$: Euclidean distance.
+- $\sigma_i$: Gaussian bandwidth for reference image A
+- $s_{j|i}$: unnormalized similarity.
+
+We are not calculating the full Gaussian probability density function anymore.
+
+We are using only its exponential component.
+
+For this first example, let's choose:
+
+$$
+\sigma_i = 2
+$$
+
+This is our chosen Gaussian bandwidth.
+
+Now to calculate the similarities.
+
+For image B, the distance is 2:
+
+$$
+s_{B|A} = e(-\frac{2^2}{2(2)^2})
+$$
+$$
+= e^{-\frac{4}{8}} = e^{-0.5}
+$$
+$$
+s_{B|A} = 0.6065
+$$
+
+For image C, the distance is 5:
+
+$$
+s_{C|A} = e^{-\frac{5^2}{2(2)^2}}
+$$
+$$
+= e^{-\frac{25}{8}} = e^{-3.125}
+$$
+$$
+s_{C|A} \approx 0.04394
+$$
+
+B has a much higher similarity than C because it is closer to A.
 
