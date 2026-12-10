@@ -67,6 +67,7 @@ The project also encourages the use and need for low level implementations of se
     - [General Findings](#general-findings)
       - [Computational Efficiency](#computational-efficiency)
       - [Computational Analysis](#computational-analysis)
+      - [Altering Architecture](#altering-architecture)
 
 ## Chapter I
 
@@ -3981,7 +3982,7 @@ $$
 \text{Macbook Air M1}
 $$
 
-$\qquad qquad$ and:
+$\qquad \qquad$ and:
 
 $$
 \text{HP EliteDesk 705 G4 DM}
@@ -4010,4 +4011,253 @@ Using Debian Linux on the older HP machine helps lower desktop/background RAM us
 Comparing a newer laptop architecture against an older machine tests why newer devices is often preferred when it comes to tasks that requires large numerical computing work loads such as training a neural network.
 
 It also explains why modern AI or benchmarking LLMs requires data centers, as data centers store several supercomputers that could calculate astronomically faster than the MacBook Air M1 we tested the network with. 
+
+#### <ins>Altering Architectures</ins>
+
+The best way to find out which model or architecture performs the best with that specific type of problem is by experimenting with it. One way to exploring these results is by altering how the network reads or generalizes the data itself. There are several tests you can do, such as: Rotating the image datasets dimensionally, Turning off neurons on purpose, Shifting the images left and right. In this case, we will be implementing a change in layers.
+
+In order to do so, we'll have to add another layer to the network, for deeper learning.
+
+On [commit `8317b30`](https://github.com/Fitzschh/Neural-Networks/commits/8317b30)
+
+in `5layer_test.py`:
+
+```
+from functions import image_to_vector, label_to_vector, activation, batch_softmax, softmax
+from training import save_model, train, predict, batch_gradient, batch_descent
+from inputs import M, b, M2, b2, M3, b3, OL, b4, n
+from model_io import save_model, load_model, five_layer_save_model
+import matplotlib.pyplot as plt
+import time
+import random
+import numpy as np
+
+random.seed(42)
+
+file = open("images/train-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/train-labels-idx1-ubyte", "rb")
+data2 = file2.read(8)
+
+file3 = open("images/t10k-images-idx3-ubyte", "rb")
+data3 = file3.read(16)
+
+file4 = open("images/t10k-labels-idx1-ubyte", "rb")
+data4 = file4.read(8)
+
+images = []
+labels = []
+
+avg_loss = []
+training_times = []
+
+# Stores the epochs where accuracy was measured
+epoch_points = []
+
+# Stores accuracy measured at those epochs
+accuracy_list = []
+
+training_images = 60000
+batch_size = 12
+
+for j in range(training_images):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+x_train = np.frombuffer(b''.join(images),dtype=np.uint8).astype(np.float32) / 255
+
+x_train = x_train.reshape(training_images, 784)
+
+labels = np.array(labels)
+
+n = 0.0999999
+
+training_start = time.perf_counter()
+
+for epoch in range(24):
+
+    total_loss = 0
+
+    # Shuffling images and labels
+    indices = list(range(len(images)))
+
+    random.shuffle(indices)
+
+    for start in range(0, len(images), batch_size):
+
+        batch_indices = indices[start:start + batch_size]
+
+        inputs = x_train[batch_indices]
+
+        batch_labels = labels[batch_indices]
+
+        target = np.zeros((batch_size, 10))
+        target[np.arange(batch_size), batch_labels] = 1
+
+        z = inputs @ M.T + b
+
+        a = activation(z)
+
+        z2 = a @ M2.T + b2
+
+        a2 = activation(z2)
+
+        z3 = a2 @ M3.T + b3
+
+        a3 = activation(z3)
+
+        z4 = a3 @ OL.T + b4
+
+        y = batch_softmax(z4)
+
+        correct_prob = y[np.arange(batch_size), batch_labels]
+
+        batch_loss = -np.sum(np.log(correct_prob + 1e-12))
+
+        total_loss += batch_loss
+
+        dLdz4 = y - target
+
+        dLdz4 = dLdz4 / batch_size
+
+        dLdOL = dLdz4.T @ a3
+
+        dLdb4 = np.sum(dLdz4, axis=0)
+
+        dLda3 = dLdz4 @ OL
+
+        da3dz3 = (z3 > 0).astype(float)
+
+        dLdz3 = dLda3 * da3dz3
+
+        dLdM3 = dLdz3.T @ a2
+
+        dLdb3 = np.sum(dLdz3, axis=0)
+
+        dLda2 = dLdz3 @ M3
+
+        da2dz2 = (z2 > 0).astype(float)
+
+        dLdz2 = dLda2 * da2dz2
+
+        dLdM2 = dLdz2.T @ a
+
+        dLdb2 = np.sum(dLdz2, axis=0)
+
+        dLda = dLdz2 @ M2
+
+        dadz = (z > 0).astype(float)
+
+        dLdz = dLda * dadz
+
+        dLdM = dLdz.T @ inputs
+
+        dLdb = np.sum(dLdz, axis=0)
+
+        M = M - n * dLdM
+        b = b - n * dLdb
+        M2 = M2 - n * dLdM2
+        b2 = b2 - n * dLdb2
+        M3 = M3 - n * dLdM3
+        b3 = b3 - n * dLdb3
+        OL = OL - n * dLdOL
+        b4 = b4 - n * dLdb4
+
+    # Learning-rate decay
+    n = n * 0.98
+
+    average_loss = total_loss / len(images)
+
+    print(f"Epoch {epoch + 1} --- Average Loss: {average_loss}")
+
+    avg_loss.append(average_loss)
+
+correct_pred = []
+#Prediction only
+num_of_images = 10000
+
+file4.seek(8)
+
+for i in range(num_of_images):
+
+    image = file3.read(784)
+    label = file4.read(1)
+
+    label = label[0]
+
+    inputs = np.frombuffer(image, dtype=np.uint8).astype(np.float32) / 255
+
+    z = inputs @ M.T + b
+    
+    a = activation(z)
+    
+    z2 = a @ M2.T + b2
+    
+    a2 = activation(z2)
+    
+    z3 = a2 @ M3.T + b3
+
+    a3 = activation(z3)
+
+    z4 = a3 @ OL.T + b4
+    
+    y = softmax(z4)
+
+    prediction = np.argmax(y)
+
+    if prediction == label:
+        correct_pred.append(1)
+
+accuracy = (sum(correct_pred) / num_of_images) * 100
+
+training_time = time.perf_counter() - training_start
+
+training_times.append(training_time)
+
+print(f"Training time for {training_images} images over {epoch + 1} epochs: {training_time:.2f} seconds")
+print(f"Accuracy: {accuracy:.2f}%")
+
+while True:
+    choice = input("Save trained model? (y/n): ").lower()
+    if choice == "y":
+        model_name = input("Enter model name: ")
+        five_layer_save_model(M, b, M2, b2, M3, b3, OL, b4, model_name)
+        break
+    elif choice == "n":
+        break
+    else:
+        print("Invalid input")
+```
+
+After testing the 5 layered network, it was able to reach 98.29% in accuracy. Although it is still significantly worse than what the 4 layered network was able to achieve.
+
+The architecture of this particular 5 layered network is:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 32 \rightarrow 10
+$$
+
+With 1 Input Layer, 3 Hidden Layers, and an Output Layer.
+
+Now simply adding a layer isn't enough to dictate about its result. We can also adjust how many neurons should that specific layer contain.
+
+As such we will be testing a new architecture of the network.
+
+Instead we implement this:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 64 \rightarrow 10
+$$
+
+Then on [commit `6c331a4`](https://Fitzschh/Neural-Networks/commits/6c331a4)
+
+After repeated experimentation with the 5 layered network, there has been no significant improvements over its performance. As such, we can conclude that deeper learning and more layers does not necessarily mean it can improve the network. In fact, it can even worsen it if a badly chosen architecture is used for a network designed for solving a specific problem.
+
+One way of interpreting this experiment is simply that, the problem the network aims to solve or perform is way too simple for a deeper network to be necessary. Which is why sticking to a 4 layer network is essentially better than forcing a deeper network for such a simple task.
+
+
 
