@@ -4647,3 +4647,56 @@ Therefore:
 
 These percentages describe the probability contained within those intervals, assuming the data follows a Gaussian distribution.
 
+Now to actually understand the formula:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+Let us first isolate the exponent:
+
+$$
+-\frac{(x - \mu)^2}{2\sigma^2}
+$$
+
+This is the part that determines how the density changes as $x$ moves away from the mean.
+
+Understanding the exponent
+
+Consider:
+
+$$
+\mu = 100, \qquad \qquad \sigma = 15
+$$
+
+Let's evaluate the exponent at three different values:
+
+Case A: $x = 100$
+
+$$
+-\frac{(100 - 100)^2}{2(15)^2} = 0
+$$
+
+Case B: $x = 115$
+
+$$
+-\frac{(115 - 100)^2}{2(15)^2} = -\frac{225}{450} = -0.5
+$$
+
+Case C: $x = 130$
+
+$$
+-\frac{(130 - 100)^2}{2(15)^2} = -\frac{900}{450} = -2
+$$
+
+Notice the pattern:
+
+- At the mean, the exponent is zero
+- One standard deviation away, it is -0.5
+- Two standard deviations away, it is -2.
+
+As the distance from the mean increases, the exponent becomes more negative.
+
+This causes the exponential term to decrease.
+
+
