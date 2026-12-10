@@ -4862,7 +4862,7 @@ $$
 = e^{-\frac{4}{8}} = e^{-0.5}
 $$
 $$
-s_{B|A} = 0.6065
+s_{B|A} \approx 0.6065
 $$
 
 For image C, the distance is 5:
@@ -4879,3 +4879,34 @@ $$
 
 B has a much higher similarity than C because it is closer to A.
 
+For them to represent a probability distribution over these two candidate neighbors, we must normalize them.
+
+That means dividing each similarity by their total:
+
+So:
+
+$$
+0.6065 + 0.04394 = 0.65044
+$$
+
+$$
+p_{B|A} = \frac{0.6065}{0.65044}
+$$
+$$
+p_{C|A} = \frac{0.04394}{0.65044}
+$$
+
+This gives approximately:
+
+$$
+p_{B|A} = 0.9324
+$$
+$$
+p_{C|A} = 0.0676
+$$
+
+Now these are conditional probabilities.
+
+Interpretation: Given reference image A, B receives approximately 93.24% of the probability among these two candidate neighbors.
+
+#### Perplexity
