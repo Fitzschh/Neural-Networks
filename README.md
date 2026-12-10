@@ -67,7 +67,7 @@ The project also encourages the use and need for low level implementations of se
     - [General Findings](#general-findings)
       - [Computational Efficiency](#computational-efficiency)
       - [Computational Analysis](#computational-analysis)
-      - [Altering Architecture](#altering-architecture)
+      - [Altering Architectures](#altering-architectures)
 
 ## Chapter I
 
