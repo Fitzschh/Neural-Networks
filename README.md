@@ -73,7 +73,7 @@ The project also encourages the use and need for low level implementations of se
       - [Euclidean Distance](#euclidean-distance)
       - [Probabilities](#probabilities)
       - [Mean and Standard Deviation](#mean-and-standard-deviation)
-      - [Gaussian Distributions](#gaussian-distributions)
+      - [Gaussian Distribution](#gaussian-distribution)
 
 ## Chapter I
 
@@ -4630,6 +4630,7 @@ The mean does not have to be zero, and the standard deviation does not have to b
 For a Gaussian distribution, approximately:
 
 | Interval | $\qquad \qquad$ Percentage of observations |
+|:---|---:|
 | $\mu - \sigma$ to $\mu + \sigma$ | 68% |
 | $\mu - 2\sigma$ to $\mu + 2\sigma$ | 95% |
 | S\mu - 3\sigma$ to $\mu + 3\sigma$ | 99.7% |
@@ -4731,4 +4732,52 @@ Now for the normalization factor:
 $$
 \frac{1}{\sigma\sqrt{2\pi}}
 $$
+
+Its purpose is to ensure that the total area under the Gaussian probability density curve equals exactly 1.
+
+Recall probabilities from earlier:
+
+$$
+P(\text{all possible outcomes}) = 1
+$$
+
+The Gaussian distribution follows the same principle.
+
+Why is this necessary? Imagine increasing the standard deviation. The Gaussian curve becomes wider and flatter. If we only changed its width without adjusting its height, the total area under the curve would change. The normalization factor compensates for this.
+
+Let's examine its components
+
+$$
+\frac{1}{\sigma\sqrt{2\pi}}
+$$
+
+- $\sigma$: standard deviation.
+- $\pi$: approximately 3.14159
+- $\sqrt{2\pi}$: approximately 2.50663
+
+For example, if:
+
+$$
+\sigma = 15
+$$
+
+Then:
+
+$$
+\frac{1}{15\sqrt{2\pi}} \approx 0.02660
+$$
+
+This determines the scaling of the Gaussian probability density.
+
+Remember what we established earlier:
+
+- Smaller standard deviation $\rightarrow$ narrower and taller curve.
+- Larger standard deviation $\rightarrow$ wider and flatter curve.
+
+The normalization factor controls the height at the mean.
+
+At $x = \mu$, the exponent is zero, so the exponential term equals 1. Consequently, the density at the mean is exactly the normalization factor.
+
+This is why the normalization factor decreases as the standard deviation increases.
+
 
