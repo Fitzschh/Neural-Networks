@@ -77,6 +77,7 @@ The project also encourages the use and need for low level implementations of se
       - [Gaussian Probabilities in t-SNE](#gaussian-probabilities-in-t-sne)
       - [Perplexity](#perplexity)
       - [Joint Probabilities](#joint-probabilities)
+      - [Student's t-distribution](#student's-t-distribution)
 
 ## Chapter I
 
@@ -5120,3 +5121,60 @@ The relationship is now symmetric.
 Note that the division by $2N$ is part of the global normalization used in standard t-SNE. It ensures that all joint probabilities across distinct pairs sum to 1.
 
 #### <ins>Student's t-distribution</ins>
+
+Instead of using a Gaussian distribution to calculate similarities in the reduced space, t-SNE uses a Student's t-distribution with one degree of freedom.
+
+This is also known as the Cauchy distribution
+
+Its similarity function is:
+
+$$
+q_{ij} = \frac{(1 + ||y_i - y_j||^2)^{-1}}{\sum_{k \neq l}(1 + ||y_k - y_l||^2)^{-1}}
+$$
+
+Familiarize:
+
+- $y_i$: position of point $i$ in 3D.
+- $y_j$: position of another point in 3D
+- $||y_i - y_j ||^2$: squared Euclidean distance between them.
+- $q_{ij}$: normalized similarity in the reduced space.
+
+Notice that the Gaussian exponential has been replace with:
+
+$$
+(1 + d^2)^{-1}
+$$
+
+This is the heavy-tailed similarity function.
+
+The important difference is how quickly similarity decreases as distance increases.
+
+Let's compare the two functions:
+
+$$
+\text{Gaussian: }e^{\frac{-d^2}{2}}
+$$
+$$
+\text{Student's t: }\frac{1}{1 + d^2}
+$$
+
+For illustration, we'll use the same distance values.
+
+Consider this table:
+
+| $\qquad \qquad$ Distance $d$ | $\qquad \qquad$ Gaussian | $\qquad \qquad$ Student's t|
+|:---|:---:|---:|
+|0|1.0000|1.0000|
+|1|0.6065|0.5000|
+|2|0.1353|0.2000|
+|3|0.0111|0.1000|
+|5|0.000004|0.0385
+
+Notice that at larger distances, Student's t-distribution retains considerably higher similarity values.
+
+This allows points to spread farther apart in the reduced space, helping alleviate crowding.
+
+Note that this does not mean t-SNE forces every point apart. The final arrangement depends on the optimization process and the original similarities.
+
+#### <ins>KL Divergence</ins>
+
