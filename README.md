@@ -74,6 +74,9 @@ The project also encourages the use and need for low level implementations of se
       - [Probabilities](#probabilities)
       - [Mean and Standard Deviation](#mean-and-standard-deviation)
       - [Gaussian Distribution](#gaussian-distribution)
+      - [Gaussian Probabilities in t-SNE](#gaussian-probabilities-in-t-sne)
+      - [Perplexity](#perplexity)
+      - [Joint Probabilities](#joint-probabilities)
 
 ## Chapter I
 
@@ -4909,7 +4912,7 @@ Now these are conditional probabilities.
 
 Interpretation: Given reference image A, B receives approximately 93.24% of the probability among these two candidate neighbors.
 
-#### Perplexity
+#### <ins>Perplexity</ins>
 
 Now how do we choose the Gaussian bandwidth $\sigma_i$?
 
@@ -5043,9 +5046,77 @@ The reasoning is simple:
 The relationship we're establishing is:
 
 $$
-\sigma_i \uparrow \Rightarrow H(P_i) \uparrow \Rightarrow Perp(P_i) \uparrow
+\sigma_i \uparrow \quad \Rightarrow H(P_i) \uparrow \quad \Rightarrow Perp(P_i) \uparrow
 $$
 
 This is the general behavior for a fixed set of distances.
 
 #### <ins>Joint Probabilities</ins>
+
+Now we need to understand that, the conditional probability $p_{j|i}$ is not necessarily equal to $p_{i|j}$.
+
+1. Conditional probabilities are directional
+
+Suppose we have two MNIST images, $A$ and $B$.
+
+We calculate:
+
+$$
+p_{B|A} = 0.8
+$$
+
+This means that, given $A$ as our reference image, $B$ has a high probability of being selected as its neighbor.
+
+But suppose:
+
+$$
+p_{A|B} - 0.2
+$$
+
+This means that, when $B$ is the reference image, $A$ has a much lower probability of being selected.
+
+These values can differ because each reference image has its own Gaussian bandwidth $\sigma_i$, adjusted to achieve the desired perplexity. We want a symmetric relationship between these two images.
+
+2. Symmetrization
+
+t-SNE achieves this by combining the two conditional probabilities
+
+$$
+p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}
+$$
+
+Here:
+
+- $p_{j|i}$: probability of B given A.
+- $p_{i|j}$: probability of A given B.
+- N: total number of data points.
+- p_{ij}: joint probability assigned to the pair.
+
+Let's use a small example with $N = 100$.
+
+Given:
+
+$$
+p_{B|A} = 0.8
+$$
+$$
+p_{A|B} = 0.2
+$$
+
+Substitute:
+
+$$
+p_{AB} = \frac{0.8 + 0.2}{2(100)}
+$$
+
+Notice that:
+
+$$
+p_{AB} = p_{BA}
+$$
+
+The relationship is now symmetric.
+
+Note that the division by $2N$ is part of the global normalization used in standard t-SNE. It ensures that all joint probabilities across distinct pairs sum to 1.
+
+#### <ins>Student's t-distribution</ins>
