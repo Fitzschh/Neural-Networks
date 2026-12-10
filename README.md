@@ -3593,3 +3593,418 @@ After testing the newly implemented optimizer algorithm, the network has come to
 
 Now the overall performance is stabler and less volatile than how RMSProp and Momentum did as a standalone. 
 
+### <ins>General Findings</ins>
+
+#### <ins>Computational Efficiency</ins>
+
+So far, we have only been dealing with the implementation of the network. Which we discovered just how numerically large a network is even with a simple Multilayer Perceptron (MLP) for a Handwritten Digit Classifier problem. It takes at least hundred of thousands parameters to be able to implement it, and takes multiple of these hundred of thousands parameter updates when training the network. Now how much more when we are dealing with Large Language Models (LLMs)? How much computing power does it actually consume?
+
+For comparison, our MLP has over a hundred thousand parameters, early versions of LLMs has over millions of parameter inside it. And benchmarking models as of today has billions of parameter inside. Which is why it needs the strongest computing device we currently have, or the most efficient algorithm we have ever proposed.
+
+Now we ask, why can't a neural network simply be built with pure Python language only? In fact, it can be; it is simple and straightforward. So why does PyTorch and TensorFlow exists? It exists mainly for speed, or computational efficiency.
+
+Let us first confirm.
+
+On [commit `52a55bc`](https://github.com/Fitzschh/Neural-Networks/commits/52a55bc)
+
+In `experiment.py`:
+
+```
+from functions import image_to_vector, label_to_vector
+from training import train, predict, batch_gradient, batch_descent
+from inputs import M, b, M2, b2, OL, b3, n, t2
+import matplotlib.pyplot as plt
+import time
+import random
+
+random.seed(42)
+
+file = open("images/train-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/train-labels-idx1-ubyte", "rb")
+data2 = file2.read(8)
+
+file3 = open("images/t10k-images-idx3-ubyte", "rb")
+data3 = file3.read(16)
+
+file4 = open("images/t10k-labels-idx1-ubyte", "rb")
+data4 = file4.read(8)
+
+images = []
+labels = []
+epochs = []
+avg_loss = []
+accuracy_list = []
+training_times = []
+
+training_images = 60000
+batch_size = 32
+
+for j in range(training_images):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+
+n = 0.1
+
+training_start = time.perf_counter()
+
+for epoch in range(70):
+
+    total_loss = 0
+
+    #Shuffling images and labels
+    indices = list(range(len(images)))
+
+    random.shuffle(indices)
+
+    for start in range(0, len(images), batch_size):
+
+        batch_indices = indices[start:start + batch_size]
+
+        W_gradient_list = []
+        b_gradient_list = []
+        W2_gradient_list = []
+        b2_gradient_list = []
+        OL_gradient_list = []
+        b3_gradient_list = []
+
+        for i in batch_indices:
+
+            target = label_to_vector(labels[i])
+            #print(target)
+            pixels = list(images[i])
+            inputs = []
+                    
+            for pixel in pixels:
+                inputs.append(pixel / 255)
+
+            dLdW, dLdb, dLdW2, dLdb2, dLdOL, dLdb3, loss = batch_gradient(M, b, M2, b2, OL, b3, inputs, labels[i], target, 1)
+            total_loss += loss
+            W_gradient_list.append(dLdW)
+            b_gradient_list.append(dLdb)
+            W2_gradient_list.append(dLdW2)
+            b2_gradient_list.append(dLdb2)
+            OL_gradient_list.append(dLdOL)
+            b3_gradient_list.append(dLdb3)
+
+        #Averaging the gradients of W
+        avg_gradient_W = []
+
+        for row in range(128):
+
+            avg_row = []
+
+            for col in range(784):
+
+                gradient_sum = 0
+
+                for g in W_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(W_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_W.append(avg_row)
+
+        #Averaging the gradients of b
+        avg_gradient_b = [sum(g[i] for g in b_gradient_list) / len(b_gradient_list) for i in range(128)]
+
+        avg_gradient_W2 = []
+
+        for row in range(64):
+
+            avg_row = []
+
+            for col in range(128):
+
+                gradient_sum = 0
+
+                for g in W2_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(W2_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_W2.append(avg_row)
+
+        avg_gradient_b2 = [sum(g[i] for g in b2_gradient_list) / len(b2_gradient_list) for i in range(64)]
+
+        avg_gradient_OL = []
+
+        for row in range(10):
+            
+            avg_row = []
+
+            for col in range(64):
+
+                gradient_sum = 0
+
+                for g in OL_gradient_list:
+                    gradient_sum += g[row][col]
+
+                average = gradient_sum / len(OL_gradient_list)
+
+                avg_row.append(average)
+
+            avg_gradient_OL.append(avg_row)
+
+        avg_gradient_b3 = [sum(g[i] for g in b3_gradient_list) / len(b3_gradient_list) for i in range(10)]
+
+        #Updating weights and biases
+        M, b, M2, b2, OL, b3 = batch_descent(M, b, M2, b2, OL, b3, avg_gradient_W, avg_gradient_b, avg_gradient_W2, avg_gradient_b2, avg_gradient_OL, avg_gradient_b3, n)
+
+    n = n * 0.95
+
+    average_loss = total_loss / len(images)
+
+    print(f"Epoch {epoch + 1} --- Average Loss: {average_loss}")
+    avg_loss.append(average_loss)
+    epochs.append(epoch + 1)
+
+training_time = time.perf_counter() - training_start
+training_times.append(training_time)
+
+print(f"Training time for {training_images} images: {training_time:.2f} seconds")
+
+correct_pred = []
+#Prediction Only
+num_of_images = 10000
+
+file3.seek(16)
+file4.seek(8)
+
+for i in range(num_of_images):
+    image = file3.read(784)
+    label = file4.read(1)
+
+    label = label[0]
+    target = label_to_vector(label)
+    #print(f"Actual label: {label}")
+    pixels = list(image)
+
+    inputs = []
+
+    for pixel in pixels:
+        inputs.append(pixel / 255)
+
+    p = predict(M, b, inputs, M2, b2, OL, b3)
+    if p == label:
+        correct_pred.append(1)
+
+accuracy = (sum(correct_pred) / num_of_images) * 100
+accuracy_list.append(accuracy)
+print(f"Accuracy: {accuracy}%")
+```
+
+The whole implementation is purely Python.
+
+As stated, a whole 60,000 images worth of dataset is trained for around 21 hours and 29 minutes with only 70 Epochs.
+
+It takes almost a day of calculations with this implementation.
+
+Now by changing it into a NumPy implementation or to be specific a vectorized calculation:
+
+```
+from functions import image_to_vector, label_to_vector
+from training import train, predict, batch_gradient, batch_descent
+from inputs import M, b, M2, b2, OL, b3, n
+import matplotlib.pyplot as plt
+import time
+import random
+import numpy as np
+
+random.seed(42)
+
+file = open("images/train-images-idx3-ubyte", "rb")
+data = file.read(16)
+
+file2 = open("images/train-labels-idx1-ubyte", "rb")
+data2 = file2.read(8)
+
+file3 = open("images/t10k-images-idx3-ubyte", "rb")
+data3 = file3.read(16)
+
+file4 = open("images/t10k-labels-idx1-ubyte", "rb")
+data4 = file4.read(8)
+
+images = []
+labels = []
+epochs = []
+avg_loss = []
+accuracy_list = []
+training_times = []
+
+training_images = 60000
+batch_size = 32
+
+for j in range(training_images):
+    image = file.read(784)
+    label = file2.read(1)
+
+    images.append(image)
+    labels.append(label[0])
+
+x_train = np.frombuffer(b''.join(images), dtype=np.uint8).astype(np.float32) / 255
+x_train = x_train.reshape(training_images, 784)
+
+n = 0.1
+
+training_start = time.perf_counter()
+
+for epoch in range(70):
+
+    total_loss = 0
+
+    #Shuffling images and labels
+    indices = list(range(len(images)))
+
+    random.shuffle(indices)
+
+    for start in range(0, len(images), batch_size):
+
+        batch_indices = indices[start:start + batch_size]
+
+        W_gradient_list = []
+        b_gradient_list = []
+        W2_gradient_list = []
+        b2_gradient_list = []
+        OL_gradient_list = []
+        b3_gradient_list = []
+
+        for i in batch_indices:
+            target = label_to_vector(labels[i])
+            #print(target)
+            inputs = x_train[i]
+
+            dLdW, dLdb, dLdW2, dLdb2, dLdOL, dLdb3, loss = batch_gradient(M, b, M2, b2, OL, b3, inputs, labels[i], target, 1)
+            total_loss += loss
+            W_gradient_list.append(dLdW)
+            b_gradient_list.append(dLdb)
+            W2_gradient_list.append(dLdW2)
+            b2_gradient_list.append(dLdb2)
+            OL_gradient_list.append(dLdOL)
+            b3_gradient_list.append(dLdb3)
+
+        #Averaging the gradients of W
+        avg_gradient_W = np.mean(W_gradient_list, axis=0)
+
+        #Averaging the gradients of b
+        avg_gradient_b = np.mean(b_gradient_list, axis=0)
+
+        avg_gradient_W2 = np.mean(W2_gradient_list, axis=0)
+
+        avg_gradient_b2 = np.mean(b2_gradient_list, axis=0)
+
+        avg_gradient_OL = np.mean(OL_gradient_list, axis=0)
+
+        avg_gradient_b3 = np.mean(b3_gradient_list, axis=0)
+
+        #Updating weights and biases
+        M, b, M2, b2, OL, b3 = batch_descent(M, b, M2, b2, OL, b3, avg_gradient_W, avg_gradient_b, avg_gradient_W2, avg_gradient_b2, avg_gradient_OL, avg_gradient_b3, n)
+
+    n = n * 0.95
+
+    average_loss = total_loss / len(images)
+
+    print(f"Epoch {epoch + 1} --- Average Loss: {average_loss}")
+    avg_loss.append(average_loss)
+    epochs.append(epoch + 1)
+
+training_time = time.perf_counter() - training_start
+training_times.append(training_time)
+
+print(f"Training time for {training_images} images: {training_time:.2f} seconds")
+
+correct_pred = []
+#Prediction Only
+num_of_images = 10000
+
+file4.seek(8)
+
+for i in range(num_of_images):
+    image = file3.read(784)
+    label = file4.read(1)
+
+    label = label[0]
+    target = label_to_vector(label)
+    #print(f"Actual label: {label}")
+    pixels = list(image)
+
+    inputs = np.frombuffer(image, dtype=np.uint8).astype(np.float32) / 255
+
+    p = predict(M, b, inputs, M2, b2, OL, b3)
+    if p == label:
+        correct_pred.append(1)
+
+accuracy = (sum(correct_pred) / num_of_images) * 100
+accuracy_list.append(accuracy)
+print(f"Accuracy: {accuracy}%")
+```
+
+It now only takes around 12 minutes and 37 seconds of training time.
+
+What exactly happened? 
+
+It stems mostly on which language did the calculation happen or occur.
+
+In pure Python implementation, the flow looks like this:
+
+$$
+\text{Python} \rightarrow \text{Interpreter} \rightarrow \text{C/C++} \rightarrow{Compiler}
+$$
+
+and so on until it reaches the machine language itself, which is basically binary.
+
+The thing that takes most of the time in this case would be the Interpreter. So pure Python implementation has to be interpreted first before passing it through C/C++.
+
+But NumPy is basically just Python, since it is a Python library; that itself is right. The difference it made is that, the mathematical process runs on C/C++ so it doesn't need to be interpreted. So the interpreter only translates the flow of the network, and then pass the numerical calculations through C/C++.
+
+Which is why NumPy along with PyTorch and TensorFlow, is highly recommended when it comes to ML/AI work flows. In our case however, the project settled with NumPy implementation only to state how computing power is essential in this field.
+
+#### <ins>Computational Analysis</ins>
+
+On [commit `e07e69c`](https://github.com/Fitzschh/Neural-Networks/commits/e07e69c)
+
+Where it is quoted that after testing with two different computers:
+
+$$
+\text{Macbook Air M1}
+$$
+
+$\qquad qquad$ and:
+
+$$
+\text{HP EliteDesk 705 G4 DM}
+$$
+
+the difference is notable for training and calculating efficiency.
+
+To reduce the RAM usage of HP EliteDesk as it is notably outdated to current demand towards ML/AI learning, and allocate enough RAM for the calculations itself. Debian Linux was used and implemented as the device's operating system. 
+
+In comparison, the MacBook Air was able to calculate and update the parameters in 4 minutes and 13 seconds, while HP EliteDesk was able to calculate the same calculations in 18 minutes and 50 seconds. It took the MacBook Air 77.60% less training time than the time HP EliteDesk calculated. Although both comparisons are totally unfair and are generations in gap, it is still a very notable difference to know why most modern computers are in demand for ML/AI work loads. 
+
+![MacBook vs HP PC Graph](graphs/MacBook_vs_HPPS_training_time_graph.png)
+
+To break it down further:
+
+<ins>**Architecture and Memory**</ins>
+
+Apple Silicon (MacBook Air M1) uses unified memory and different execution capabilities than an older desktop CPU like the HP EliteDesk 705 G4 DM
+
+<ins>**OS Overhead and Memory Allocation**</ins>
+
+Using Debian Linux on the older HP machine helps lower desktop/background RAM usage so more RAM can be allocated for the training. Although older hardware still faces memory bandwidth and computing limits.
+
+<ins>**Unfair Comparison**</ins>
+
+Comparing a newer laptop architecture against an older machine tests why newer devices is often preferred when it comes to tasks that requires large numerical computing work loads such as training a neural network.
+
+It also explains why modern AI or benchmarking LLMs requires data centers, as data centers store several supercomputers that could calculate astronomically faster than the MacBook Air M1 we tested the network with. 
+
