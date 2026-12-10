@@ -2831,7 +2831,7 @@ Now, what do all those weights add up to?
 The weights are:
 
 $$
-(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1
+(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1)
 $$
 
 Inside the parenthesis is a finite geometric series:
@@ -4259,5 +4259,63 @@ After repeated experimentation with the 5 layered network, there has been no sig
 
 One way of interpreting this experiment is simply that, the problem the network aims to solve or perform is way too simple for a deeper network to be necessary. Which is why sticking to a 4 layer network is essentially better than forcing a deeper network for such a simple task.
 
+### <ins>t-SNE</ins>
+
+#### <ins>Dimensionality Reduction</ins>
+
+Recall that we have a 784-dimensional vector in our input.
+
+$$
+x = \begin{bmatrix}
+x_1 \\
+x_2 \\
+\vdots \\
+x_784
+\end{bmatrix}
+$$
+
+Therefore:
+
+$$
+x \epsilon \mathbb{R}^{784}
+$$
+
+We call it a 784-dimensional vector because it contains 784 independent coordinates.
+
+Now suppose we want to visualize 1,000 sample images.
+
+We should be getting:
+
+$$
+X \epsilon \mathbb{R}^{1000\times784}
+$$
+
+That means we have 1,000 images, each described by 784 features.
+
+Our objective is to transform this into:
+
+$$
+1,000 \times 3
+$$
+
+Why $3$?
+
+Because we want to represent the entire thing in 3-D. Imagine having to see a 784-D visualization of the network, it is incomprehensible visually; but it makes sense mathematically.
+
+As such, we introduce **Dimensionality Reduction**. By reducing high dimensional data into 2-D or 3-D representations of it. 
+
+Each image now has three corrdinates:
+
+$$
+(x,y,z)
+$$
+
+These coordinates allow us to position the image in 3-D space.
+
+Now we can simply strip off the data of 781 individual coordinates just to have 3 dimensions remaining. That by itself doesn't make sense, and loses the entire data or information about the 784-dimensional vector we initially had.
+
+Now suppose we want to retain most information or data that the original 784-dimensional vector we initially had contains.
+
+What we need to do is to understand the relationships between such points and potentially replicate it at a smaller scale. 
 
 
