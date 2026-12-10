@@ -4508,7 +4508,7 @@ $$
 
 From our dataset:
 
-| Observation | Mean |     Deviation |
+| Observation | Mean | $\qquad$ Deviation |
 |:---|:---:|---:|
 |2|6|-4|
 |4|6|-2|
@@ -4577,4 +4577,73 @@ $$
 
 Now we have the standard deviation of 2.8284
 
+#### Gaussian Distribution
+
+Now we introduce **Gaussian Distribution**, it is a continuous probability distribution characterized by two important parameters:
+
+- **Mean($\mu$)**: determines the center of the distribution.
+- **Standard deviation($\sigma$)**: determines how spread out the distribution is.
+
+![Gaussian Distribution Sample Image](assets/gaussian_distribution_sample_img.jpeg)
+
+The bell-shaped curve describes how probability density is distributed around the mean.
+
+A smaller standard deviation means observations are concentrated closer to the mean.
+
+A larger standard deviation means observations are more spread out around the mean.
+
+The total area under either probability density curve remains 1, representing 100% probability.
+
+That total area comes from integrating the normal probability density function over all real values:
+
+$$
+\int_{-\infty}^{\infty} \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\,dx = 1
+$$
+
+No need to go deeper into this, it simply explains why the curve is scaled so the total area under it stays 1.
+
+Now for the actual Gaussian Distribution formula.
+
+The Gaussian probability density function:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+It describes how values are distributed around a central value (the mean).
+
+A familiar example is measurement error. If we repeatedly measure the same physical quantity using an instrument with small random errors, the measurements may approximately follow a Gaussian distribution.
+
+For example, suppose:
+
+$$
+\mu = 50, \qquad \qquad \sigma = 10
+$$
+
+The distribution is centered at 50, with a standard deviation of 10.
+
+The mean does not have to be zero, and the standard deviation does not have to be one.
+
+<ins>**Understanding the 68-95-99.7 rule**</ins>
+
+For a Gaussian distribution, approximately:
+
+| Interval | $\qquad \qquad$ Percentage of observations |
+| $\mu - \sigma$ to $\mu + \sigma$ | 68% |
+| $\mu - 2\sigma$ to $\mu + 2\sigma$ | 95% |
+| S\mu - 3\sigma$ to $\mu + 3\sigma$ | 99.7% |
+
+Let us use our example:
+
+$$
+\mu = 50, \qquad \qquad \sigma = 10
+$$
+
+Therefore:
+
+- Within one standard deviation: 40 to 60.
+- Within two standard deviation: 30 to 70.
+- Within three standard deviations: 20 to 80.
+
+These percentages describe the probability contained within those intervals, assuming the data follows a Gaussian distribution.
 
