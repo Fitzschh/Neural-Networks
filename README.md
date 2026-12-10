@@ -64,6 +64,9 @@ The project also encourages the use and need for low level implementations of se
       - [SGD with Momentum](#sgd-with-momentum)
       - [Root Mean Square Propagation](#root-mean-square-propagation)
       - [Adam Optimizer](#adam-optimizer)
+    - [General Findings](#general-findings)
+      - [Computational Efficiency](#computational-efficiency)
+      - [Computational Analysis](#computational-analysis)
 
 ## Chapter I
 
@@ -3990,7 +3993,7 @@ To reduce the RAM usage of HP EliteDesk as it is notably outdated to current dem
 
 In comparison, the MacBook Air was able to calculate and update the parameters in 4 minutes and 13 seconds, while HP EliteDesk was able to calculate the same calculations in 18 minutes and 50 seconds. It took the MacBook Air 77.60% less training time than the time HP EliteDesk calculated. Although both comparisons are totally unfair and are generations in gap, it is still a very notable difference to know why most modern computers are in demand for ML/AI work loads. 
 
-![MacBook vs HP PC Graph](graphs/MacBook_vs_HPPS_training_time_graph.png)
+![MacBook vs HP PC Graph](graphs/MacBook_vs_HPPC_training_time_graph.png)
 
 To break it down further:
 
