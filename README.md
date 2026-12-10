@@ -3493,13 +3493,13 @@ $$
 \downarrow
 $$
 $$
-\text{their weights sum to} 1 - \beta^t \text{instead of} 1
+\text{their weights sum to } 1 - \beta^t \text{instead of} 1
 $$
 $$
 \downarrow
 $$
 $$
-\text{divide by} 1 - \beta^t
+\text{divide by } 1 - \beta^t
 $$
 $$
 \downarrow
@@ -3508,4 +3508,88 @@ $$
 \text{restore the correct scale.}
 $$
 
+For the implementation on [commit `cb3256f`](https://github.com/Fitzschh/Neural-Networks/commits/cb3256f) in `adam_implementation.py`
+
+```
+n = 0.001
+beta1 = 0.9
+beta2 = 0.999
+t = 0
+epsilon = 1e-8
+
+m_M = np.zeros_like(M)
+m_b = np.zeros_like(b)
+m_M2 = np.zeros_like(M2)    
+m_b2 = np.zeros_like(b2)
+m_OL = np.zeros_like(OL)
+m_b3 = np.zeros_like(b3)
+
+v_M = np.zeros_like(M)
+v_b = np.zeros_like(b)
+v_M2 = np.zeros_like(M2)
+v_b2 = np.zeros_like(b2)
+v_OL = np.zeros_like(OL)
+v_b3 = np.zeros_like(b3)
+```
+
+The following hyperparameters were initialized, along with the initial state of the memory at zero.
+
+Then the complete Adam implementation:
+
+```
+
+        t += 1
+
+        #Actual Adam implementation mathematics
+
+        m_M = beta1 * m_M + (1 - beta1) * dLdM
+        m_b = beta1 * m_b + (1 - beta1) * dLdb
+        m_M2 = beta1 * m_M2 + (1 - beta1) * dLdM2
+        m_b2 = beta1 * m_b2 + (1 - beta1) * dLdb2
+        m_OL = beta1 * m_OL + (1 - beta1) * dLdOL
+        m_b3 = beta1 * m_b3 + (1 - beta1) * dLdb3
+
+        v_M = beta2 * v_M + (1 - beta2) * (dLdM ** 2)
+        v_b = beta2 * v_b + (1 - beta2) * (dLdb ** 2)
+        v_M2 = beta2 * v_M2 + (1 - beta2) * (dLdM2 ** 2)
+        v_b2 = beta2 * v_b2 + (1 - beta2) * (dLdb2 ** 2)
+        v_OL = beta2 * v_OL + (1 - beta2) * (dLdOL ** 2)
+        v_b3 = beta2 * v_b3 + (1 - beta2) * (dLdb3 ** 2)
+
+        #Bias correction equations
+        m_M_hat = m_M / (1 - beta1 ** t)
+        m_b_hat = m_b / (1 - beta1 ** t)
+        m_M2_hat = m_M2 / (1 - beta1 ** t)
+        m_b2_hat = m_b2 / (1 - beta1 ** t)
+        m_OL_hat = m_OL / (1 - beta1 ** t)
+        m_b3_hat = m_b3 / (1 - beta1 ** t)
+
+        v_M_hat = v_M / (1 - beta2 ** t)
+        v_b_hat = v_b / (1 - beta2 ** t)
+        v_M2_hat = v_M2 / (1 - beta2 ** t)
+        v_b2_hat = v_b2 / (1 - beta2 ** t)
+        v_OL_hat = v_OL / (1 - beta2 ** t)
+        v_b3_hat = v_b3 / (1 - beta2 ** t)
+
+
+        #Parameter updates for Adam
+
+        M = M - n * m_M_hat / (np.sqrt(v_M_hat) + epsilon)
+        b = b - n * m_b_hat / (np.sqrt(v_b_hat) + epsilon)
+        M2 = M2 - n * m_M2_hat / (np.sqrt(v_M2_hat) + epsilon)
+        b2 = b2 - n * m_b2_hat / (np.sqrt(v_b2_hat) + epsilon)
+        OL = OL - n * m_OL_hat / (np.sqrt(v_OL_hat) + epsilon)
+        b3 = b3 - n * m_b3_hat / (np.sqrt(v_b3_hat) + epsilon)
+
+    # Learning-rate decay
+    #n = n * 0.985
+```
+
+Notice that the decaying learning rate $\eta \times 98.5%$ is commented out on the code, that is because Adam scales the parameter updates adaptively.
+
+After testing the newly implemented optimizer algorithm, the network has come to a point where it is much stable in performance.
+
+![Adam Graph](graphs/Adam_Implementation_Epoch_vs_Accuracy_20_to_200.png)
+
+Now the overall performance is stabler and less volatile than how RMSProp and Momentum did as a standalone. 
 
