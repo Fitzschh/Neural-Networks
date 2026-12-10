@@ -68,6 +68,11 @@ The project also encourages the use and need for low level implementations of se
       - [Computational Efficiency](#computational-efficiency)
       - [Computational Analysis](#computational-analysis)
       - [Altering Architectures](#altering-architectures)
+    - [t-SNE](#t-sne)
+      - [Dimensionality Reduction](#dimensionality-reduction)
+      - [Euclidean Distance](#euclidean-distance)
+      - [Probabilities](#probabilities)
+      - [Mean and Standard Deviation](#mean-and-standard-deviation)
 
 ## Chapter I
 
@@ -4465,5 +4470,111 @@ This needs to result to 1, since we are distributing the entire probability acro
 Now we can represent that $B$ is $70%$ most likely to be a neighbor of $A$. Now we have made a meaningful description of the relationship between two points. 
 
 #### <ins>Mean and Standard Deviation</ins>
+
+To further progress in understanding t-SNE, understanding what **mean** is as well as **standard deviation** is essential. 
+
+To start, a mean is simply an average of a certain series of data.
+
+Suppose we have five measurements:
+
+$$
+X = {2, 4, 6, 8, 10}
+$$
+
+The mean is calculated by adding all observations and dividing by the number of observations.
+
+$$
+\mu = \frac{\sum_{i=1}^nx_i}{n}
+$$
+
+Substituting:
+
+$$
+\mu = \frac{2+4+6+8+10}{5}
+$$
+$$
+\mu = 6
+$$
+
+The mean is our central reference point.
+
+Now for standard deviation, it basically measures how far an individual observation is from the mean.
+
+Now find the deviations for each index $i$:
+
+$$
+d_i = x_i - \mu
+$$
+
+From our dataset:
+
+| Observation | Mean |     Deviation |
+|:---|:---:|---:|
+|2|6|-4|
+|4|6|-2|
+|6|6|0|
+|8|6|2|
+|10|6|4|
+
+Notice that deviations can be negative, positive, or zero.
+
+Now variance is introduced, which is basically measuring the spread.
+
+Remember our deviations:
+
+$$
+-4, -2, 0, +2, +4
+$$
+
+If we simply add them:
+
+$$
+-4 -2 + 0 +2 +4 = 0
+$$
+
+We get zero.
+
+That doesn't mean our observations have no spread. The negative and positive deviations cancel each other.
+
+To solve this, we square each deviation before calculating their average.
+
+For population variance:
+
+$$
+\sigma^2 = \frac{\sum_{i=1}^n(x_i - \mu)^2}{n}
+$$
+
+Applying it, we would get:
+
+$$
+\sigma^2 = \frac{16+4+0+4+16}{5}
+$$
+$$
+\sigma^2 = 8
+$$
+
+The variance is 8 squared units.
+
+Now back to standard deviation, it is simply the square root of variance
+
+$$
+\sigma = \sqrt{\sigma^2}
+$$
+
+Since variance involves squaring the deviations. Consequently, its units are squared. Taking the square root returns the measurement to the original units of the data.
+
+So the standard deviation of our example earlier is:
+
+$$
+\sqrt{\sigma^2}
+$$
+$$
+\sqrt{8}
+$$
+$$
+\sigma \approx 2.8284
+$$
+
+Now we have the standard deviation of 2.8284
 
 
