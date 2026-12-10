@@ -3297,3 +3297,215 @@ $$
 $$
 
 Rescales the weighted average so that the effective weights sum to 1.
+
+$\qquad \qquad$ For the first step:
+
+$$
+m_1 = 0.05
+$$
+
+$\qquad \qquad$ and:
+
+$$
+1 - \beta_1^1 = 0.1
+$$
+
+Therefore:
+
+$$
+\hat{m_t} = \frac{0.05}{0.1} = 0.5
+$$
+
+And that recovers:
+
+$$
+g_1 = 0.5
+$$
+
+So bias correction is not inventing a larger gradient.
+
+It is saying:
+
+$$
+\Rightarrow \text{Our moving average is artificially small because it started at zero. Divide out the missing accumulated weight.}
+
+$\qquad \qquad$ The exact same issue happens with the second moment:
+
+$$
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)g_t^2
+$$
+
+$\qquad \qquad$ with:
+
+$$
+v_0 = 0
+$$
+
+Its gradient-squared weights sum to:
+
+$$
+1 - \beta_2^t
+$$
+
+So Adam corrects it using:
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+This correction is especially important for the second moment because Adam commonly uses:
+
+$$
+\beta_2 = 0.999
+$$
+
+$\qquad \qquad$ At $t = 1$:
+
+$$
+1 - \beta_2 = 0.001
+$$
+
+So without correction, the first second-moment estimate contains only:
+
+$$
+0.1%
+$$
+
+$\qquad \qquad$ actual gradient squared weight.
+
+Suppose again:
+
+$$
+g_1 = 0.5
+$$
+
+$\qquad \qquad$ Then:
+
+$$
+g_1^2 = 0.25
+$$
+
+Raw second moment:
+
+$$
+v_1 = 0.999(0) + 0.001(0.25)
+$$
+$$
+v_1 = 0.00025
+$$
+
+That looks tiny compared with the actual squared gradient:
+
+$$
+0.25
+$$
+
+Bias correction gives:
+
+$$
+\hat{v_1} = \frac{0.00025}{1 - 0.999}
+$$
+$$
+\hat{v_1} = \frac{0.00025}{0.001}
+$$
+$$
+\hat{v_1} = 0.25
+$$
+
+Again, we recover the proper scale.
+
+So the full reason Adam needs bias correction is:
+
+$$
+m_0 = v_0 = 0
+$$
+
+$\qquad \qquad$ causes the early moving averages to contain an artificial contribution from zero.
+
+$\qquad \qquad \qquad$ That makes:
+
+$$
+m_t
+$$
+
+$\qquad \qquad$ and:
+
+$$
+v_t
+$$
+
+$\qquad \qquad$ too small during the early optimization steps.
+
+The missing accumulated weight is exactly:
+
+$$
+\beta_1^t
+$$
+
+$\qquad \qquad$ for the first moment and:
+
+$$
+\beta_2^t
+$$
+
+$\qquad$ for the second moment.
+
+Therefore the actual observed-gradient weight is:
+
+$$
+1 - \beta_1^t
+$$
+
+$\qquad \qquad$ and:
+
+$$
+1 - \beta_2^t
+$$
+
+So Adam normalizes by those quantities:
+
+$$
+\hat{m_t} = \frac{m_t}{1 - \beta_1^t}
+$$
+
+$$
+\hat{v_t} = \frac{v_t}{1 - \beta_2^t}
+$$
+
+$\qquad \qquad$ and then uses:
+
+$$
+\theta_{t+1} = \theta_t - \eta\frac{\hat{m_t}}{\sqrt{\hat{v_t}} + \epsilon}
+$$
+
+The important conceptual chain is:
+
+$$
+\text{initialize memory at zero}
+$$
+$$
+\downarrow
+$$
+$$
+\text{early moving averages are pulled toward zero}
+$$
+$$
+\downarrow
+$$
+$$
+\text{their weights sum to} 1 - \beta^t \text{instead of} 1
+$$
+$$
+\downarrow
+$$
+$$
+\text{divide by} 1 - \beta^t
+$$
+$$
+\downarrow
+$$
+$$
+\text{restore the correct scale.}
+$$
+
+
