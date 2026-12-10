@@ -73,6 +73,7 @@ The project also encourages the use and need for low level implementations of se
       - [Euclidean Distance](#euclidean-distance)
       - [Probabilities](#probabilities)
       - [Mean and Standard Deviation](#mean-and-standard-deviation)
+      - [Gaussian Distributions](#gaussian-distributions)
 
 ## Chapter I
 
@@ -4699,4 +4700,35 @@ As the distance from the mean increases, the exponent becomes more negative.
 
 This causes the exponential term to decrease.
 
+Now for the exponential function itself:
+
+$$
+e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+The constant $e$ is approximately:
+
+$$
+e \approx 2.71828
+$$
+
+It is the base of the natural exponential function.
+
+From our previous examples:
+
+| Position | $\qquad$ Exponent $\qquad$ | $\qquad \qquad$ Exponential value |
+|:---|:---:|---:|
+|$x = 100$| 0 | 1 |
+|$x = 115$| -0.5 | 0.6065 |
+|$x = 130$| -2 | 0.1353 |
+
+As we move farther from the mean, the exponential value decreases.
+
+So if the exponent becomes increasingly negative, the exponential value approaches zero.
+
+Now for the normalization factor:
+
+$$
+\frac{1}{\sigma\sqrt{2\pi}}
+$$
 
