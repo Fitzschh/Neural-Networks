@@ -4406,4 +4406,64 @@ The smaller the Euclidean distance, the more similar the vectors are according t
 
 However, this does not necessarily mean they represent the same handwritten digit.
 
+#### <ins>Probabilities</ins>
+
+Yet again, we rely with probability for visualizing our data as well. Just like how the decision is determined in a network through Softmax. 
+
+Now instead of knowing how far apart are these two images, we eventually get how likely is another image to be one of its nearest neighbors.
+
+That change is fundamental to t-SNE.
+
+Recall where we have established that Euclidean distance gives us a way to compare the relative similarity of image representations. We have been using distances as numerical measurements. t-SNE takes this a step further by converting distances into probabilities.
+
+To further understand:
+
+Imagine we have image $A$ as our reference image.
+
+We want to express how likely $B$, $C$, and $D$ are to be neighbors of $A$.
+
+We have distances of:
+
+$$
+B \qquad \rightarrow \qquad 2
+$$
+$$
+C \qquad \rightarrow \qquad 5
+$$
+$$
+D \qquad \rightarrow \qquad 12
+$$
+
+We can express this conceptually as:
+
+$$
+P(B|A) > P(C|A) > P(D|A)
+$$
+
+Here, $P(B|A)$ means the conditional probability of selecting B as a neighbor when $AA$ is the reference image.
+
+Now suppose we assign these illustrative probabilities:
+
+$$
+B \qquad \rightarrow \qquad 0.70
+$$
+$$
+C \qquad \rightarrow \qquad 0.25
+$$
+$$
+D \qquad \rightarrow \qquad 0.05
+$$
+
+Their overall sum would be:
+
+$$
+0.70 + 0.25 + 0.05 = 1.00
+$$
+
+This needs to result to 1, since we are distributing the entire probability across the three possible neighbors.
+
+Now we can represent that $B$ is $70%$ most likely to be a neighbor of $A$. Now we have made a meaningful description of the relationship between two points. 
+
+#### <ins>Mean and Standard Deviation</ins>
+
 
