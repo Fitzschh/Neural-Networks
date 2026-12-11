@@ -78,6 +78,8 @@ The project also encourages the use and need for low level implementations of se
       - [Perplexity](#perplexity)
       - [Joint Probabilities](#joint-probabilities)
       - [Student's t-distribution](#students-t-distribution)
+      - [KL Divergence](#kl-divergence)
+      - [Optimizers](#optimizers)
 
 ## Chapter I
 
@@ -5246,7 +5248,7 @@ Where:
 - $p_{ij}$ - Original-space joint probability
 - $q_{ij}$ - 3-D space joint probability
 - $\frac{p_{ij}}{q_{ij}}$ - How different the two probabilities are
-- $log(\frac{p_{ij}}{q_{ij}}) - Logarithmic measure of that difference
+- $log(\frac{p_{ij}}{q_{ij}})$ - Logarithmic measure of that difference
 - $\sum$ - Accumulates discrepancies across all pairs
 
 An important property of this particular KL divergence is that it penalizes cases where $P$ assigns high probability to a pair but $Q$ assigns it low probability.
@@ -5662,7 +5664,7 @@ $$
 Now divide each weight by that sum.
 
 $$
-p_{B|A} = \frac{0.980199{1.024579}
+p_{B|A} = \frac{0.980199}{1.024579}
 $$
 $$
 p_{B|A} = 0.956684
@@ -5698,3 +5700,22 @@ H(P_i) = -\sum_j p_{j|i} log_2 (p_{j|i})
 $$
 
 Entropy measures uncertainty or spread in a probability distribution.
+
+For observation $A$:
+
+$$
+H(P_A) = -\sum_j p_{j|A}log_2(p_{j|A})
+$$
+
+Substitute:
+
+$$
+H(P_A) = -\begin{bmatrix} 0.956684 log_2(0.956684) + 0.026140 log_2(0.026140) + 0.017175 log_2(0.017175)\end{bmatrix}
+$$
+$$
+H(P_A) = 0.299260 \text{ bits}
+$$
+
+This is relatively low because most of the probability is concentrated on $B$.
+
+Now comes perplexity.
