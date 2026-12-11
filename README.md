@@ -5196,7 +5196,7 @@ $$
 We use KL divergence, formally known as Kullback-Leibler divergence. KL divergence measures how different two probability distributions are.
 
 $$
-D_{KL}(P||Q) = \sum_{i\neqj} p_{ij} log(\frac{p_{ij}}{q_{ij}})
+D_{KL}(P||Q) = \sum_{i \neq j} p_{ij} log(\frac{p_{ij}}{q_{ij}})
 $$
 
 Where it is interpreted as:
@@ -5337,5 +5337,127 @@ $$
 C = D_{KL}(P||Q)
 $$
 
+Here, $C$ is our cost function.
 
+Optimization is the process of finding values for certain variables that minimize or maximize a mathematical function.
+
+In our case, we want to minimize $C$.
+
+Basically:
+
+$$
+\text{Find coordinates that minimize }D_{KL}(P||Q) 
+$$
+
+We are not changing the original MNIST images, the neural network weights, or the 64-dimensional activation vectors.
+
+We are changing the coordinates of the observations in the new three-dimensional space.
+
+For example, suppose we have three observations:
+
+$$
+Y = \begin{bmatrix}
+1 && 2 && 3 \\
+4 && 5 && 6 \\
+7 && 8 && 9
+\end{bmatrix}
+$$
+
+Each row represents one observation's 3-D coordinates.
+
+We simple need to find better coordinates:
+
+$$
+Y_{initial} \rightarrow Y_{optimized}
+$$
+
+As those coordinates change, the distance between observations change. Consequently, their similarities and the distribution $Q$ change too.
+
+The original distribution $P$, however, stays fixed.
+
+Now how do we find better coordinates?
+
+We use gradient descent.
+
+Recall that we want:
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+- $P$ contains the similarities between MNIST observations in the original 64-dimensional space.
+- $Q$ contains the similarities between those same observations in the reduced 3-D space
+- $Y$ contains the 3-D coordinates that we want to optimize.
+
+We want to find the coordinates $Y$ that makes $Q$ resemble $P$ as closely as possible.
+
+In t-SNE, we calculate how the KL divergence changes with respect to each point's coordinates:
+
+$$
+\frac{\partial C}{\partial y_i} = 4 \sum_j (p_{ij} - q_{ij})\frac{y_i - y_j}{1 + ||y_i - y_j||^2}
+$$
+
+- $p_{ij}$: Similarity between points in the original space
+- $q_{ij}$: Similarity between points in the reduced space
+- $p_{ij} - q_{ij}$: Difference between the two similarities
+- $y_i - y_j$: Direction and displacement between points in 3-D
+- $1 + ||y_i - y_j||^2$: Student-t distance adjustment
+
+The gradient combines these differences across the other observations to determine how a point should move.
+
+Let's isolate one pair off observations first, $i$ and $j$.
+
+There are two important cases.
+
+Case A: $p_{ij} > q_{ij}$
+
+The original space considers these observations more similar than the 3-D space does.
+
+For example:
+
+$$
+p_{ij} = 0.08, \qquad \qquad q_{ij} = 0.02
+$$
+
+The difference is positive.
+
+The gradient-descent update pushes the observations toward each other, increasing their low-dimensional similarity.
+
+Case B: $p_{ij} < q_{ij}$
+
+The 3-D space considers these observations more similar than the original space does.
+
+For example:
+
+$$
+p_{ij} = 0.01, \qquad \qquad q_{ij} = 0.06
+$$
+
+The difference is negative.
+
+The update pushes the observations away from each other, decreasing their low-dimensional similarity.
+
+This is the central intuition behind t-SNE optimization: it adjusts the coordinates to correct the differences between $P$ and $Q$.
+
+The update follows the same principles as updating the weights in the neural network itself:
+
+$$
+Y^{(t+1)} = Y^{(t)} - \eta \nabla_{Y}C
+$$
+
+- $Y^{t}$ is the current set of 3-D coordinates.
+- $\nabla_{Y}C$ contains the gradients for all coordinates.
+- $\eta$ is the learning rate.
+- $Y^{(t+1)}$ is the updated set of coordinates.
+
+This process repeats:
+
+1. Calculate distances between the 3-D points.
+2. Calculate the low-dimensional similarities $Q$.
+3. Compare $Q$ with the fixed similarities $P$.
+4. Calculate gradients.
+5. Update the coordinates.
+6. Repeat until the optimization stopping condition is reached.
+
+The points are not optimized independently. Each point's gradient depends on its relationships with the other points.
 
