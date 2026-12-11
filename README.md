@@ -77,7 +77,7 @@ The project also encourages the use and need for low level implementations of se
       - [Gaussian Probabilities in t-SNE](#gaussian-probabilities-in-t-sne)
       - [Perplexity](#perplexity)
       - [Joint Probabilities](#joint-probabilities)
-      - [Student's t-distribution](#student's-t-distribution)
+      - [Student's t-distribution](#students-t-distribution)
 
 ## Chapter I
 
@@ -5177,4 +5177,165 @@ This allows points to spread farther apart in the reduced space, helping allevia
 Note that this does not mean t-SNE forces every point apart. The final arrangement depends on the optimization process and the original similarities.
 
 #### <ins>KL Divergence</ins>
+
+Recall the two probability distributions we've constructed:
+
+- P: similarities between images in the original 64-dimensional space
+- Q: similarities between their positions in the reduced 3-D space.
+
+Notice that we used 64-dimensional space this time. We are simply going to visualize the information on the third layer of the network.
+
+Where:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 10
+$$
+
+64 is the dimensions of the output in the third layer.
+
+We use KL divergence, formally known as Kullback-Leibler divergence. KL divergence measures how different two probability distributions are.
+
+$$
+D_{KL}(P||Q) = \sum_{i\neqj} p_{ij} log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Where it is interpreted as:
+
+$$
+\text{t-SNE wants to minimize the difference between the original neighborhood relationships and the relationships in the 3-D visualization.}
+$$
+
+If the two distributions match perfectly:
+
+$$
+P = Q
+$$
+
+then:
+
+$$
+D_{KL}(P||Q) = 0
+$$
+
+Suppose we have two neighboring images, $A$ and $B$.
+
+In the original 64-dimensional space, their joint probability is:
+
+$$
+p_{AB} = 08
+$$
+
+After placing them in 3-D, suppose their joint probability becomes:
+
+$$
+q_{AB} = 0.2
+$$
+
+The original space considers these images strongly associated, but the 3-D representation does not.
+
+This is a discrepancy that t-SNE should try to correct. The KL divergence measures such discrepancies across all pairs of points.
+
+Consider the formula:
+
+$$
+D_{KL}(P||Q) = \sum_{i \neq j}p_{ij}log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Where:
+
+- $p_{ij}$ - Original-space joint probability
+- $q_{ij}$ - 3-D space joint probability
+- $\frac{p_{ij}}{q_{ij}}$ - How different the two probabilities are
+- $log(\frac{p_{ij}}{q_{ij}}) - Logarithmic measure of that difference
+- $\sum$ - Accumulates discrepancies across all pairs
+
+An important property of this particular KL divergence is that it penalizes cases where $P$ assigns high probability to a pair but $Q$ assigns it low probability.
+
+This is why t-SNE emphasizes preserving nearby relationships.
+
+Let's calculate one contribution to the KL divergence.
+
+Given:
+
+$$
+p_{AB} = 0.8
+$$
+$$
+q_{AB} = 0.2
+$$
+
+The contribution is:
+
+$$
+p_{AB}log(\frac{p_{AB}}{q_{AB}})
+$$
+
+Substitute:
+
+$$
+= 0.8log(\frac{0.8}{0.2})
+$$
+$$
+= 0.8log(4)
+$$
+
+Using the natural logarithm:
+
+$$
+= 0.8(1.3863)
+$$
+$$
+\approx 1.1090
+$$
+
+Now what happens if $p_{AB} = q_{AB}$?
+
+Suppose we have:
+
+$$
+p_{AB} = 0.5, \qquad \text{and} \qquad q_{AB} = 0.5
+$$
+
+Then calculate:
+
+$$
+p_{AB}log(\frac{p_{AB}}{q_{AB}})
+$$
+$$
+p_{AB}log(\frac{0.5}{0.5})
+$$
+$$
+p_{AB}log(1)
+$$
+
+Since:
+
+$$
+log(1) = 0
+$$
+
+we get $0$ when both $p_{AB}$ and $q_{AB}$ are equal.
+
+It can be interpreted as the original and reduced representations assign exactly the same probability to this pair. Therefore, this pair contributes nothing to the KL divergence.
+
+So the smaller the KL divergence, the closer the two distributions are in this sense.
+
+Note that a zero contribution from one pair does not necessarily mean the entire KL divergence is zero. The complete divergence is zero only when the two probability distributions match across all pairs.
+
+#### <ins>Optimization</ins>
+
+What exactly are we trying to optimize?
+
+Let us recall that we already have:
+
+- $P$: represents similarities observations in the original high-dimensional space.
+- $Q$: represents similarities between observations in the reduced, low-dimensional space.
+
+We measure their difference using KL divergence:
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+
 
