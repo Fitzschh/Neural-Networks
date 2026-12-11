@@ -5461,3 +5461,240 @@ This process repeats:
 
 The points are not optimized independently. Each point's gradient depends on its relationships with the other points.
 
+#### <ins>Applying t-SNE</ins>
+
+Now to actually apply the concept altogether. We start with the 64-dimensional vector in `a2`.
+
+The neural network architecture that we had is:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 10
+$$
+
+The second hidden layer calculates:
+
+$$
+z_2 = aW_2 + b_2
+$$
+$$
+a_2 = ReLU(z_2)
+$$
+
+Recall that ReLU is:
+
+$$
+ReLU(x) = max(0,x)
+$$
+
+It replaces negative activation values with zero.
+
+For every MNIST image, the network produces a vector containing 64 activation values.
+
+Let's call four observations A, B, C and D.
+
+For simplicity, our illustrative vectors have only three nonzero components. The remaining 61 components are zero.
+
+$$
+A = \begin{bmatrix} 0.2, \\ 0.1, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+B = \begin{bmatrix} 0.3, \\ 0.1, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+C = \begin{bmatrix} 1.2, \\ 1.0, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+D = \begin{bmatrix} 1.3, \\ 1.0, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+
+We can combine these vectors into a matrix:
+
+$$
+X = \begin{bmatrix}
+A \\
+B \\
+C \\
+D
+\end{bmatrix}
+$$
+
+Its dimensions are:
+
+$$
+X \in \mathbb{R}^{4 \times 64}
+$$
+
+Four observations, each described by 64 features.
+
+Now to Euclidean distance, we know that:
+
+$$
+d(A, B) = \sqrt{\sum_{k=1}^{64}(A_k - B_k)^2}
+$$
+
+This is the 64-dimensional extension of the Pythagorean theorem.
+
+Let's calculate the distance between $A$ and $B$.
+
+$$
+d(A, B) = \sqrt{(0.2-0.3)^2+(0.1-0.1)^2+0^2+\cdots+0^2}
+$$
+$$
+= \sqrt{(-0.1)^2 + 0^2}
+$$
+$$
+= 0.1
+$$
+
+Now compare $A$ and $C$:
+
+$$
+d(A, C) = \sqrt{(0.2 - 1.2)^2+(0.1 - 1.0)^2}
+$$
+$$
+= \sqrt{1 + 0.81}
+$$
+$$
+= 1.3454
+$$
+
+Now suppose we have these results:
+
+| Pair $\qquad \qquad \qquad \qquad$ | $\qquad \qquad \qquad$ Euclidean distance |
+|:---|---:|
+| A-B |0.1000|
+| A-C |1.3454|
+| A-D |1.4213|
+| B-C |1.2728|
+| B-D |1.3454|
+| C-D |0.1000|
+
+Notice that $A$ and $B$ are close, and $C$ and $D$ are close. 
+
+We have discovered two pairs of nearby observations.
+
+Now for Gaussian distribution, we know that:
+
+$$
+w_{j|i} = e(-\frac{||x_i - x_j||^2}{2\sigma_i^2})
+$$
+
+Remember that a larger $\sigma_i$ makes the Gaussian distribution wider. This means distant observations retain more similarity.
+
+While a smaller $\sigma_i$ makes the distribution narrower, emphasizing nearby observations.
+
+For this numerical demonstration, we'll use:
+
+$$
+\sigma = 0.5
+$$
+
+This is a fixed illustrative bandwidth. Actual t-SNE chooses an individual bandwidth for each observation using a binary search to match a target perplexity. 
+
+Calculating Gaussian similarity
+
+For $A$ and $B$:
+
+$$
+d(A, B) = 0.1
+$$
+
+Substitute:
+
+$$
+w_{B|A} = e(-\frac{0.1^2}{2(0.5)^2})
+$$
+$$
+= e(-\frac{0.01}{0.5})
+$$
+$$
+= e(-0.02)
+$$
+$$
+w_{B|A} = 0.9802
+$$
+
+Now $A$ and $C$:
+
+$$
+w_{C|A} = e(-\frac{1.3454^2}{0.5})
+$$
+$$
+= e(-3.62)
+$$
+$$
+w_{C|A} = 0.0268
+$$
+
+Compare:
+
+| Pair | Distance | $\qquad \qquad$ Gaussian similarity |
+|:---|:---:|---:|
+| A-B |0.1000|0.9802|
+| A-C |1.3454|0.0268|
+
+The nearby observation receives a much more higher similarity.
+
+Now the conditional probabilities, what we only have is simple the similarities, not the probabilities yet.
+
+For a particular reference observation A, we need the probabilities of finding its neighbors.
+
+The equation is:
+
+$$
+p_{j|i} = \frac{w_{j|i}}{\sum_{k \neq i}w_{k|i}}
+$$
+
+The denominator adds the similarities between $A$ and every other observation.
+
+For $A$, our Gaussian weights are:
+
+$$
+\begin{bmatrix} 0.980199, \\ 0.026783, \\ 0.017597 \end{bmatrix}
+$$
+
+Their sum is:
+
+$$
+0.980199 + 0.026783 + 0.017597 = 1.024579
+$$
+
+Now divide each weight by that sum.
+
+$$
+p_{B|A} = \frac{0.980199{1.024579}
+$$
+$$
+p_{B|A} = 0.956684
+$$
+
+Similarly:
+
+$$
+p_{C|A} = 0.026140
+$$
+$$
+p_{D|A} = 0.017175
+$$
+
+Therefore:
+
+$$
+P_A = \begin{bmatrix} 0.956684, \\ 0.026140, \\ 0.017175 \end{bmatrix}
+$$
+
+Check the sum:
+
+$$
+0.956684 + 0.026140 + 0.017175 \approx 1
+$$
+
+Each observation has its own conditional probability distribution, and each distribution sums to one. 
+
+Now for Shannon entropy, we need to measure how spread out the probability is:
+
+$$
+H(P_i) = -\sum_j p_{j|i} log_2 (p_{j|i})
+$$
+
+Entropy measures uncertainty or spread in a probability distribution.
