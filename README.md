@@ -79,7 +79,8 @@ The project also encourages the use and need for low level implementations of se
       - [Joint Probabilities](#joint-probabilities)
       - [Student's t-distribution](#students-t-distribution)
       - [KL Divergence](#kl-divergence)
-      - [Optimizers](#optimizers)
+      - [Optimization](#optimization)
+      - [Applying t-SNE](#applying-t-sne)
 
 ## Chapter I
 
@@ -5734,4 +5735,180 @@ Perp(P_A) = 1.230513
 $$
 
 This means the distribution has an effective neighborhood size of approximately 1.23 observations.
+
+Now for joint probabilities, where it makes the relationships symmetric.
+
+Since we already have conditional probabilities, in which we arrive toward the problem of:
+
+$$
+p_{B|A} \neq p_{A|B}
+$$
+
+We therefore introduce symmetry to these probabilities:
+
+$$
+p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}
+$$
+
+Here, $N = 4$, because our demonstration has four observations.
+
+For $A$ and $B$:
+
+$$
+p_{AB} = \frac{0.956684 + 0.936962}{2(4)}
+$$
+$$
+= \frac{1.893646}{8}
+$$
+$$
+p_{AB} = 0.236706
+$$
+
+Now the result is symmetric:
+
+$$
+p_{AB} = p_{BA}
+$$
+
+Now we have:
+
+Joint probability matrix $P$
+
+$$
+P \approx \begin{bmatrix}
+0 && 0.236706 && 0.006468 && 0.004294 \\
+0.236706 && 0 && 0.009359 && 0.006468 \\
+0.006468 && 0.009359 && 0 && 0.236706 \\
+0.004294 && 0.006468 && 0.236706 && 0 
+\end{bmatrix}
+$$
+
+This is our reference distribution. We call it P, and it stays fixed during t-SNE optimization. 
+
+Now we get to Student-t distribution, where we will calculate similarities in 3-D.
+
+This is where dimensionality reduction comes in. We need to represent the same four observations using three coordinates instead of 64.
+
+Let's initialize some illustrative 3-D coordinates:
+
+$$
+Y = \begin{bmatrix}
+0 && 0 && 0 \\
+0.2 && 0.1 && 0 \\
+1.0 && 0.7 && 0.2 \\
+1.2 && 0.8 && 0.1
+\end{bmatrix}
+$$
+
+Each row is one observation's position in 3-D
+
+Notice that these are not the original activations. They are new coordinates that t-SNE will optimize. 
+
+For the low-dimensional space, t-SNE uses:
+
+$$
+s_{ij} = \frac{1}{1 + ||y_i - y_j||^2}
+$$
+
+Then normalizes:
+
+$$
+q_{ij} = \frac{s_{ij}}{\sum_{k \neq l}s_{kl}}
+$$
+
+Calculating the similarity between $A$ and $B$.
+
+$$
+y_A = \begin{bmatrix} 0, \\ 0, \\ 0, \end{bmatrix}
+$$
+$$
+y_B = \begin{bmatrix} 0.2, \\ 0.1, \\ 0, \end{bmatrix}
+$$
+
+The squared distance is:
+
+$$
+||y_A - y_B||^2 = (-0.2)^2 + (-0.1)^2
+$$
+$$
+= 0.04 + 0.01 = 0.05
+$$
+
+Therefore:
+
+$$
+s_{AB} = \frac{1}{1 + 0.05}
+$$
+$$
+s_{AB} = 0.952381
+$$
+
+After normalization:
+
+$$
+q_{AB} = 0.135866
+$$
+
+Compare this with the original joint probability:
+
+$$
+p_{AB} = 0.236706
+$$
+$$
+q_{AB} = 0.135866
+$$
+
+The 3-D representation currently assigns less probability to the A-B relationship than the original representation does.
+
+Now finally, we get to KL divergence; where it measures how different $P$ and $Q$ are
+
+Since we already have $P$ and $Q$, we need a mathematical measure of their difference.
+
+$$
+D_{KL}(P||Q) = \sum_{i \neq j}p_{ij}log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Let's use the A-B pair to understand one contribution.
+
+$$
+p_{AB} = 0.236706
+$$
+$$
+q_{AB} = 0.135866
+$$
+
+Its contribution to the KL divergence is:
+
+$$
+0.236706 ln(\frac{0.236706}{0.135866})
+$$
+$$
+\approx 0.1317
+$$
+
+This is one contribution. The complete KL divergence adds the contributions from all ordered pairs.
+
+For our four-point example:
+
+$$
+D_{KL}(P||Q) = 0.415899
+$$
+
+We want to reduce this value.
+
+t-SNE uses $D_{KL}(P||Q)$, which particularly penalizes cases where an original-space neighbor receives too little probability in the reduced space.
+
+Then optimization, where we correct the 3-D coordinates.
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+We want to minimize $C$.
+
+What we want to get is:
+
+$$
+\frac{\partial C}{\partial y_i}
+$$
 
