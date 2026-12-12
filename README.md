@@ -5909,187 +5909,38 @@ We want to minimize $C$.
 What we want to get is:
 
 $$
-\frac{\partial C}{\partial y_i}
+\frac{\partial C}{\partial y_i} = 4 \sum_j(p_{ij} - q_{ij})\frac{y_i - y_j}{1 + ||y_i - y_j||^2}
 $$
 
-This is basically the same process as what backpropagation does with updating its own parameters.
+This is basically the same process as our backpropagation in our neural network itself which updates its own parameters.
 
-Let's simplify the loss first.
+Now if $p_{ij} > q_{ij}$; the original space considers the observations more similar. the update attracts them. While if $p_{ij} < q_{ij}$; the 3-D space considers them more similar, and pushes them apart.
 
-Using the logarithm property:
-
-$$
-log(\frac{a}{b}) = log(a) - log(b)
-$$
-
-We should obtain:
+Using the values from our example, the gradient for $A$ is:
 
 $$
-C = \sum_{i \neq j} p_{ij} log(p_{ij}) - \sum_{i \neq j}p_{ij} log(q_{ij})
+\nabla_{y_{A}}C = \begin{bmatrix}
+0.067141 \\
+0.060196 \\
+0.021205
+\end{bmatrix}
 $$
 
-The first term is constant with respect to our 3-D coordinates, because $y_i$ influences $q_{ij}$, but it doesn't influence $p_{ij}$ at all, since $p_{ij}$ is the probability of the original 64-dimensional vector we initialized with. So, we can say that we are deriving the loss with respect to $y_i$ which propagates through $q_{ij}$.
-
-Therefore:
+Then use gradient-descent:
 
 $$
-\frac{\partial C}{\partial y_i} = -\frac{\partial}{\partial y_i}\sum_{a \neq b} p_{ab} log(q_{ab})
+y_A^{new} = y_A^{old} - \eta \nabla_{y_{A}}C
 $$
 
-Now differentiate the normalized probability $q_{ab}$.
-
-Recall that:
-
-```math
-q_{ab} = \frac{w_{ab}}{Z}
-```
-
-Where:
-
-```math
-w_{ab} = \frac{1}{1 + \|y_a - y_b\|^2}
-```
-
-and:
-
-```math
-Z = \sum_{k \neq l} w_{kl}
-```
-
-
-
-So $q_{ab}$ has two things that depend on the coordinates:
-
-1. Its numerator, $w_{ab}$
-2. Its denominator, $Z$, because $Z$ is the sum of all similarities.
-
-This normalization is important. Changing one point can affect not only its own similarity with another point, but also the normalized probabilities of other pairs.
-
-Now take the logarithm:
+Supposing that $\eta = 0.5$:
 
 $$
-log(q_{ab}) = log(\frac{w_{ab}}{Z})
-$$
-$$
-log(q_{ab}) = log(w_{ab}) - log(Z)
-$$
-
-Substitute this into our loss derivative:
-
-$$
-\frac{\partial C}{\partial y_i} = -\sum_{a \neq b} p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + \sum_{a \neq b}p_{ab} \frac{\partial log(Z)}{\partial y_i}
+y_A^{new} = \begin{bmatrix}
+-0.033570 \\
+-0.060196 \\
+-0.021205
+\end{bmatrix}
 $$
 
-Because $Z$ does not depend on the summation indices $a$, $b$, we can take its derivative outside that sum:
+Then repeat the entire process until the adjustments slowly replicates the relationship of the high dimensional data into a smaller one.
 
-$$
-\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + (\sum_{a \neq b}p_{ab})\frac{\partial log(Z)}{\partial y_i}
-$$
-
-Remember that all the joint probabilities in $P$ sum to 1:
-
-$$
-\sum_{a \neq b}p_{ab} = 1
-$$
-
-Thus:
-
-$$
-\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + \frac{\partial log(Z)}{\partial y_i}
-$$
-
-Now it is significantly simplified. 
-
-We currently have:
-
-$$
-\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab}}{\partial y_i} + \frac{\partial log(Z)}{\partial y_i}
-$$
-
-First, use the derivative of a logarithm:
-
-$$
-\frac{d}{dx}log(f(x)) = \frac{1}{f(x)} \frac{d f(x)}{dx}
-$$
-
-Therefore:
-
-$$
-\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \frac{\partial Z}{\partial y_i}
-$$
-
-Now recall that:
-
-$$
-Z = \sum_{a \neq b} w_{ab}
-$$
-
-Differentiating a sum means differentiating each term:
-
-$$
-\frac{\partial Z}{\partial y_i} = \sum_{a \neq b} \frac{\partial w_{ab}}{\partial y_i}
-$$
-
-Substitute:
-
-$$
-\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \sum_{a \neq b} \frac{\partial w_{ab}}{\partial y_i}
-$$
-
-Here's a useful algebraic trick. We can write:
-
-$$
-\frac{\partial w_{ab}}{\partial y_i} = w_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-Why is this true?
-
-From the logarithm derivative:
-
-$$
-\frac{\partial log(w_{ab})}{\partial y_i} = \frac{1}{w_{ab}}\frac{\partial w_{ab}}{\partial y_i}
-$$
-
-Multiply both sides by $w_{ab}$, and we get the expression above.
-
-Substitute it:
-
-$$
-\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \sum_{a \neq b} w_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-We can bring $\frac{1}{Z}$ inside the sumation:
-
-$$
-= \sum_{a \neq b} \frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-But we already know:
-
-$$
-q_{ab} = \frac{w_{ab}}{Z}
-$$
-
-So:
-
-$$
-\frac{\partial log(Z)}{\partial y_i} = \sum_{a \neq b}q_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-Now substitute this into our loss derivative from the previous section:
-
-$$
-\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab} \frac{\partial log(w_{ab})}{\partial y_i} + \sum_{a \neq b} q_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-Both sums contain the same derivative, so we can combine them:
-
-$$
-\frac{\partial C}{\partial y_i} = \sum_{a \neq b}(q_{ab} - p_{ab})\frac{\partial log(w_{ab})}{\partial y_i}
-$$
-
-Now differentiate the Student-t similarity:
-
-$$
-w_{ab} = \frac{1}{1 + ||y_a - y_b||^2}
-$$
