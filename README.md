@@ -6018,4 +6018,9 @@ Starting with Model 3.2 with 10k Images
 
 As we can see the digits have grouped themselves into specific areas after forward propagation.
 
+Now we also observe the graphs of Model 3.2 with 5k and 1k Images instead.
+
+![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_5k_images.png) ![Model 3.2 1k](graphs/mnist_tsne_3d_a2_model3.2_1k_images.png)
+
+Obviously, we can see a clear difference between a t-SNE representation with lesser sample images than the one with greater sample images.
 
