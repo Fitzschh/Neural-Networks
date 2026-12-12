@@ -81,6 +81,8 @@ The project also encourages the use and need for low level implementations of se
       - [KL Divergence](#kl-divergence)
       - [Optimization](#optimization)
       - [Applying t-SNE](#applying-t-sne)
+    - [Remarks](#remarks)
+      - [Conclusion](#conclusion)
 
 ## Chapter I
 
@@ -6035,8 +6037,16 @@ To finalize the project
 
 Here is a comparison of both a raw input t-SNE representation and a processed digit t-SNE representation in Model 3.2
 
-![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_10k_images.png) ![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_10k_images_raw_inputs.png)
+![Model 3.2 10k](graphs/mnist_tsne_3d_a2_model3.2_10k_images.png) ![Model 3.2 10k](graphs/mnist_tsne_3d_images_model3.2_10k_images_raw_inputs.png)
 
 
 Some might expect raw inputs to be scattered around randomly, which is valid. But it should be noted that, despite raw inputs; they still form distinct shapes that could classify them into groups, just most of the time the incorrect ones. Which is why we need the network to generalize the similarities of the digits. 
+
+### <ins>Remarks</ins>
+
+#### <ins>Conclusion</ins>
+
+After the painstaking derivation of the mathematics behind artificial intelligence. We have successfully created a program, to think. Although not entirely the same, which is why it is still called artificial intelligence. We have reached a milestone in the field of computer science, and we have learned the fundamental frameworks of modern ML/AI workflows. The field is still deep enough for you to dive, the concepts stated in this project are simply the introduction to what benchmarking models in LLMs can do. 
+
+We have confirmed the mathematics in which artificial intelligence runs, and also understood why ML/AI needs such computing power for efficiency and productivity in terms of calculations.
 
