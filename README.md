@@ -5880,7 +5880,7 @@ $$
 Its contribution to the KL divergence is:
 
 $$
-0.236706 ln(\frac{0.236706}{0.135866})
+0.236706 log(\frac{0.236706}{0.135866})
 $$
 $$
 \approx 0.1317
@@ -5997,3 +5997,97 @@ $$
 $$
 
 Now it is significantly simplified. 
+
+We currently have:
+
+$$
+\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab}}{\partial y_i} + \frac{\partial log(Z)}{\partial y_i}
+$$
+
+First, use the derivative of a logarithm:
+
+$$
+\frac{d}{dx}log(f(x)) = \frac{1}{f(x)} \frac{d f(x)}{dx}
+$$
+
+Therefore:
+
+$$
+\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \frac{\partial Z}{\partial y_i}
+$$
+
+Now recall that:
+
+$$
+Z = \sum_{a \neq b} w_{ab}
+$$
+
+Differentiating a sum means differentiating each term:
+
+$$
+\frac{\partial Z}{\partial y_i} = \sum_{a \neq b} \frac{\partial w_{ab}}{\partial y_i}
+$$
+
+Substitute:
+
+$$
+\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \sum_{a \neq b} \frac{\partial w_{ab}}{\partial y_i}
+$$
+
+Here's a useful algebraic trick. We can write:
+
+$$
+\frac{\partial w_{ab}}{\partial y_i} = w_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+Why is this true?
+
+From the logarithm derivative:
+
+$$
+\frac{\partial log(w_{ab})}{\partial y_i} = \frac{1}{w_{ab}}\frac{\partial w_{ab}}{\partial y_i}
+$$
+
+Multiply both sides by $w_{ab}$, and we get the expression above.
+
+Substitute it:
+
+$$
+\frac{\partial log(Z)}{\partial y_i} = \frac{1}{Z} \sum_{a \neq b} w_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+We can bring $\frac{1}{Z}$ inside the sumation:
+
+$$
+= \sum_{a \neq b} \frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+But we already know:
+
+$$
+q_{ab} = \frac{w_{ab}}{Z}
+$$
+
+So:
+
+$$
+\frac{\partial log(Z)}{\partial y_i} = \sum_{a \neq b}q_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+Now substitute this into our loss derivative from the previous section:
+
+$$
+\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab} \frac{\partial log(w_{ab})}{\partial y_i} + \sum_{a \neq b} q_{ab} \frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+Both sums contain the same derivative, so we can combine them:
+
+$$
+\frac{\partial C}{\partial y_i} = \sum_{a \neq b}(q_{ab} - p_{ab})\frac{\partial log(w_{ab})}{\partial y_i}
+$$
+
+Now differentiate the Student-t similarity:
+
+$$
+w_{ab} = \frac{1}{1 + ||y_a - y_b||^2}
+$$
