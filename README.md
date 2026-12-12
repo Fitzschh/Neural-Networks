@@ -68,6 +68,19 @@ The project also encourages the use and need for low level implementations of se
       - [Computational Efficiency](#computational-efficiency)
       - [Computational Analysis](#computational-analysis)
       - [Altering Architectures](#altering-architectures)
+    - [t-SNE](#t-sne)
+      - [Dimensionality Reduction](#dimensionality-reduction)
+      - [Euclidean Distance](#euclidean-distance)
+      - [Probabilities](#probabilities)
+      - [Mean and Standard Deviation](#mean-and-standard-deviation)
+      - [Gaussian Distribution](#gaussian-distribution)
+      - [Gaussian Probabilities in t-SNE](#gaussian-probabilities-in-t-sne)
+      - [Perplexity](#perplexity)
+      - [Joint Probabilities](#joint-probabilities)
+      - [Student's t-distribution](#students-t-distribution)
+      - [KL Divergence](#kl-divergence)
+      - [Optimization](#optimization)
+      - [Applying t-SNE](#applying-t-sne)
 
 ## Chapter I
 
@@ -2831,7 +2844,7 @@ Now, what do all those weights add up to?
 The weights are:
 
 $$
-(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1
+(1 - \beta_t)(\beta_1^{t-1} + \beta_1^{t-2} + \cdots + 1)
 $$
 
 Inside the parenthesis is a finite geometric series:
@@ -4259,5 +4272,1675 @@ After repeated experimentation with the 5 layered network, there has been no sig
 
 One way of interpreting this experiment is simply that, the problem the network aims to solve or perform is way too simple for a deeper network to be necessary. Which is why sticking to a 4 layer network is essentially better than forcing a deeper network for such a simple task.
 
+### <ins>t-SNE</ins>
 
+t-SNE is a visualization technique commonly used to visualize high dimension data into smaller ones, which are mostly 2-D's and 3-D's. This fits with our project as we are mostly dealing with high-dimensional data. Through this, we should be able to visualize our high-dimensional network into a simple 3-D or 2-D visualization of it.
+
+#### <ins>Dimensionality Reduction</ins>
+
+Recall that we have a 784-dimensional vector in our input.
+
+$$
+x = \begin{bmatrix}
+x_1 \\
+x_2 \\
+\vdots \\
+x_{784}
+\end{bmatrix}
+$$
+
+Therefore:
+
+$$
+x \in \mathbb{R}^{784}
+$$
+
+We call it a 784-dimensional vector because it contains 784 independent coordinates.
+
+Now suppose we want to visualize 1,000 sample images.
+
+We should be getting:
+
+$$
+X \in \mathbb{R}^{1000\times784}
+$$
+
+That means we have 1,000 images, each described by 784 features.
+
+Our objective is to transform this into:
+
+$$
+1,000 \times 3
+$$
+
+Why $3$?
+
+Because we want to represent the entire thing in 3-D. Imagine having to see a 784-D visualization of the network, it is incomprehensible visually; but it makes sense mathematically.
+
+As such, we introduce **Dimensionality Reduction**. By reducing high dimensional data into 2-D or 3-D representations of it. 
+
+Each image now has three corrdinates:
+
+$$
+(x,y,z)
+$$
+
+These coordinates allow us to position the image in 3-D space.
+
+Now we can simply strip off the data of 781 individual coordinates just to have 3 dimensions remaining. That by itself doesn't make sense, and loses the entire data or information about the 784-dimensional vector we initially had.
+
+Now suppose we want to retain most information or data that the original 784-dimensional vector we initially had contains.
+
+What we need to do is to understand the relationships between such points and potentially replicate it at a smaller scale. 
+
+#### <ins>Euclidean Distance</ins>
+
+What is next would be to understand how t-SNE determines which images are similar to one another.
+
+We start with understanding distance in a multidimensional space.
+
+So what does distance mean mathematically?
+
+Imagine two points on a two-dimensional coordinate system:
+
+$$
+A(2, 1) \qquad and \qquad B(5, 3)
+$$
+
+We can calculate the distance between two points using the Euclidean distance formula:
+
+$$
+d(A, B) = \sqrt{(x_2 - x_1)^2+(y_2 - y_1)^2}
+$$
+
+For our example:
+
+$$
+A = (2, 1), \qquad \qquad B = (5, 3)
+$$
+
+Substituting:
+
+$$
+d(A, B) = \sqrt{(5 - 2)^2+(3 - 1)^2}
+$$
+$$
+= \sqrt{3^2 + 2^2}
+$$
+$$
+= \sqrt{13} \approx 3.606
+$$
+
+So the distance between A and B is approximately 3.606 units.
+
+So what happens when we have more dimensions?
+
+For three dimensions:
+
+$$
+d(A, B) = \sqrt{(x_2 - x_1)^2+(y_2 - y_1)^2+(z_2 - z_1)^2}
+$$
+
+For 784 dimensions, we simply extend the summation:
+
+$$
+d(A, B) = \sqrt{\sum_{i=1}^{784}(A_i - B_i)^2}
+$$
+
+The fundamental idea of distance haven't changed. We have only increased the number of coordinates involved.
+
+Now does this mean we can represent the relationship of points through their respective distances? Could be, but not in this case. Imagine if a slightly shifted image is presented with the same classification as the first one. Despite being the same number, there exists a relatively noticeable gap between them. 
+
+Which is why we want to lean towards t-SNE rather than simply calculating Euclidean distances and plot them accordingly.
+
+t-SNE attempts to preserve **local neighborhood relationships** when mapping high-dimensional data into a lower-dimensional space.
+
+Basically:
+- It examines which samples are similar to one another.
+- It represents those similarities as probabilities.
+- It constructs a lower-dimensional representation that attempts to preserve those relationships.
+
+If we were to represent how distance correlates to similarity, suppose we have:
+
+Suppose we have three images of points $A$, $B$, and $C$.
+
+And they have distances of:
+
+$$
+A \text{ and }B \qquad \rightarrow 2
+$$
+$$
+A \text{ and }C \qquad \rightarrow 15
+$$
+
+We can say that $A$ and $B$ is relatively close than $A$ and $C$ simply based on their Euclidean distance.
+
+The smaller the Euclidean distance, the more similar the vectors are according to this particular distance measure.
+
+However, this does not necessarily mean they represent the same handwritten digit.
+
+#### <ins>Probabilities</ins>
+
+Yet again, we rely with probability for visualizing our data as well. Just like how the decision is determined in a network through Softmax. 
+
+Now instead of knowing how far apart are these two images, we eventually get how likely is another image to be one of its nearest neighbors.
+
+That change is fundamental to t-SNE.
+
+Recall where we have established that Euclidean distance gives us a way to compare the relative similarity of image representations. We have been using distances as numerical measurements. t-SNE takes this a step further by converting distances into probabilities.
+
+To further understand:
+
+Imagine we have image $A$ as our reference image.
+
+We want to express how likely $B$, $C$, and $D$ are to be neighbors of $A$.
+
+We have distances of:
+
+$$
+B \qquad \rightarrow \qquad 2
+$$
+$$
+C \qquad \rightarrow \qquad 5
+$$
+$$
+D \qquad \rightarrow \qquad 12
+$$
+
+We can express this conceptually as:
+
+$$
+P(B|A) > P(C|A) > P(D|A)
+$$
+
+Here, $P(B|A)$ means the conditional probability of selecting B as a neighbor when $AA$ is the reference image.
+
+Now suppose we assign these illustrative probabilities:
+
+$$
+B \qquad \rightarrow \qquad 0.70
+$$
+$$
+C \qquad \rightarrow \qquad 0.25
+$$
+$$
+D \qquad \rightarrow \qquad 0.05
+$$
+
+Their overall sum would be:
+
+$$
+0.70 + 0.25 + 0.05 = 1.00
+$$
+
+This needs to result to 1, since we are distributing the entire probability across the three possible neighbors.
+
+Now we can represent that $B$ is $70%$ most likely to be a neighbor of $A$. Now we have made a meaningful description of the relationship between two points. 
+
+#### <ins>Mean and Standard Deviation</ins>
+
+To further progress in understanding t-SNE, understanding what **mean** is as well as **standard deviation** is essential. 
+
+To start, a mean is simply an average of a certain series of data.
+
+Suppose we have five measurements:
+
+$$
+X = {2, 4, 6, 8, 10}
+$$
+
+The mean is calculated by adding all observations and dividing by the number of observations.
+
+$$
+\mu = \frac{\sum_{i=1}^nx_i}{n}
+$$
+
+Substituting:
+
+$$
+\mu = \frac{2+4+6+8+10}{5}
+$$
+$$
+\mu = 6
+$$
+
+The mean is our central reference point.
+
+Now for standard deviation, it basically measures how far an individual observation is from the mean.
+
+Now find the deviations for each index $i$:
+
+$$
+d_i = x_i - \mu
+$$
+
+From our dataset:
+
+| Observation | Mean | $\qquad$ Deviation |
+|:---|:---:|---:|
+|2|6|-4|
+|4|6|-2|
+|6|6|0|
+|8|6|2|
+|10|6|4|
+
+Notice that deviations can be negative, positive, or zero.
+
+Now variance is introduced, which is basically measuring the spread.
+
+Remember our deviations:
+
+$$
+-4, -2, 0, +2, +4
+$$
+
+If we simply add them:
+
+$$
+-4 -2 + 0 +2 +4 = 0
+$$
+
+We get zero.
+
+That doesn't mean our observations have no spread. The negative and positive deviations cancel each other.
+
+To solve this, we square each deviation before calculating their average.
+
+For population variance:
+
+$$
+\sigma^2 = \frac{\sum_{i=1}^n(x_i - \mu)^2}{n}
+$$
+
+Applying it, we would get:
+
+$$
+\sigma^2 = \frac{16+4+0+4+16}{5}
+$$
+$$
+\sigma^2 = 8
+$$
+
+The variance is 8 squared units.
+
+Now back to standard deviation, it is simply the square root of variance
+
+$$
+\sigma = \sqrt{\sigma^2}
+$$
+
+Since variance involves squaring the deviations. Consequently, its units are squared. Taking the square root returns the measurement to the original units of the data.
+
+So the standard deviation of our example earlier is:
+
+$$
+\sqrt{\sigma^2}
+$$
+$$
+\sqrt{8}
+$$
+$$
+\sigma \approx 2.8284
+$$
+
+Now we have the standard deviation of 2.8284
+
+#### Gaussian Distribution
+
+Now we introduce **Gaussian Distribution**, it is a continuous probability distribution characterized by two important parameters:
+
+- **Mean($\mu$)**: determines the center of the distribution.
+- **Standard deviation($\sigma$)**: determines how spread out the distribution is.
+
+![Gaussian Distribution Sample Image](assets/gaussian_distribution_sample_img.jpeg)
+
+The bell-shaped curve describes how probability density is distributed around the mean.
+
+A smaller standard deviation means observations are concentrated closer to the mean.
+
+A larger standard deviation means observations are more spread out around the mean.
+
+The total area under either probability density curve remains 1, representing 100% probability.
+
+That total area comes from integrating the normal probability density function over all real values:
+
+$$
+\int_{-\infty}^{\infty} \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\,dx = 1
+$$
+
+No need to go deeper into this, it simply explains why the curve is scaled so the total area under it stays 1.
+
+Now for the actual Gaussian Distribution formula.
+
+The Gaussian probability density function:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+It describes how values are distributed around a central value (the mean).
+
+A familiar example is measurement error. If we repeatedly measure the same physical quantity using an instrument with small random errors, the measurements may approximately follow a Gaussian distribution.
+
+For example, suppose:
+
+$$
+\mu = 50, \qquad \qquad \sigma = 10
+$$
+
+The distribution is centered at 50, with a standard deviation of 10.
+
+The mean does not have to be zero, and the standard deviation does not have to be one.
+
+<ins>**Understanding the 68-95-99.7 rule**</ins>
+
+For a Gaussian distribution, approximately:
+
+| Interval | $\qquad \qquad$ Percentage of observations |
+|:---|---:|
+| $\mu - \sigma$ to $\mu + \sigma$ | 68% |
+| $\mu - 2\sigma$ to $\mu + 2\sigma$ | 95% |
+| $\mu - 3\sigma$ to $\mu + 3\sigma$ | 99.7% |
+
+Let us use our example:
+
+$$
+\mu = 50, \qquad \qquad \sigma = 10
+$$
+
+Therefore:
+
+- Within one standard deviation: 40 to 60.
+- Within two standard deviation: 30 to 70.
+- Within three standard deviations: 20 to 80.
+
+These percentages describe the probability contained within those intervals, assuming the data follows a Gaussian distribution.
+
+Now to actually understand the formula:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+Let us first isolate the exponent:
+
+$$
+-\frac{(x - \mu)^2}{2\sigma^2}
+$$
+
+This is the part that determines how the density changes as $x$ moves away from the mean.
+
+Understanding the exponent
+
+Consider:
+
+$$
+\mu = 100, \qquad \qquad \sigma = 15
+$$
+
+Let's evaluate the exponent at three different values:
+
+Case A: $x = 100$
+
+$$
+-\frac{(100 - 100)^2}{2(15)^2} = 0
+$$
+
+Case B: $x = 115$
+
+$$
+-\frac{(115 - 100)^2}{2(15)^2} = -\frac{225}{450} = -0.5
+$$
+
+Case C: $x = 130$
+
+$$
+-\frac{(130 - 100)^2}{2(15)^2} = -\frac{900}{450} = -2
+$$
+
+Notice the pattern:
+
+- At the mean, the exponent is zero
+- One standard deviation away, it is -0.5
+- Two standard deviations away, it is -2.
+
+As the distance from the mean increases, the exponent becomes more negative.
+
+This causes the exponential term to decrease.
+
+Now for the exponential function itself:
+
+$$
+e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+The constant $e$ is approximately:
+
+$$
+e \approx 2.71828
+$$
+
+It is the base of the natural exponential function.
+
+From our previous examples:
+
+| Position | $\qquad$ Exponent $\qquad$ | $\qquad \qquad$ Exponential value |
+|:---|:---:|---:|
+|$x = 100$| 0 | 1 |
+|$x = 115$| -0.5 | 0.6065 |
+|$x = 130$| -2 | 0.1353 |
+
+As we move farther from the mean, the exponential value decreases.
+
+So if the exponent becomes increasingly negative, the exponential value approaches zero.
+
+Now for the normalization factor:
+
+$$
+\frac{1}{\sigma\sqrt{2\pi}}
+$$
+
+Its purpose is to ensure that the total area under the Gaussian probability density curve equals exactly 1.
+
+Recall probabilities from earlier:
+
+$$
+P(\text{all possible outcomes}) = 1
+$$
+
+The Gaussian distribution follows the same principle.
+
+Why is this necessary? Imagine increasing the standard deviation. The Gaussian curve becomes wider and flatter. If we only changed its width without adjusting its height, the total area under the curve would change. The normalization factor compensates for this.
+
+Let's examine its components
+
+$$
+\frac{1}{\sigma\sqrt{2\pi}}
+$$
+
+- $\sigma$: standard deviation.
+- $\pi$: approximately 3.14159
+- $\sqrt{2\pi}$: approximately 2.50663
+
+For example, if:
+
+$$
+\sigma = 15
+$$
+
+Then:
+
+$$
+\frac{1}{15\sqrt{2\pi}} \approx 0.02660
+$$
+
+This determines the scaling of the Gaussian probability density.
+
+Remember what we established earlier:
+
+- Smaller standard deviation $\rightarrow$ narrower and taller curve.
+- Larger standard deviation $\rightarrow$ wider and flatter curve.
+
+The normalization factor controls the height at the mean.
+
+At $x = \mu$, the exponent is zero, so the exponential term equals 1. Consequently, the density at the mean is exactly the normalization factor.
+
+This is why the normalization factor decreases as the standard deviation increases.
+
+Now to form the entire Gaussian equation:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x - \mu)^2}{2\sigma^2}}
+$$
+
+Let's summarize their responsibilities:
+
+- $x - \mu \qquad \qquad \rightarrow \qquad \qquad$ Measures displacement from the mean.
+- $(x - \mu)^2 \qquad \qquad \rightarrow \qquad \qquad$ Removes the sign and measures squared displacement.
+- $2\sigma^2 \qquad \qquad \rightarrow \qquad \qquad$ Scales the displacement according to the spread.
+- $e \qquad \qquad \rightarrow \qquad \qquad$ Makes density decrease away from the mean.
+- $\frac{1}{\sigma\sqrt{2\pi}} \qquad \qquad \rightarrow \qquad \qquad$ Normalizes the distribution.$
+
+Note that:
+
+$f(x)$ is a probability density, not the probability of obtaining exactly $x$. Probabilities are calculated from areas under the curve.
+
+#### <ins>Gaussian Probabilities in t-SNE</ins>
+
+Now we understand the role of Gaussian distribution in t-SNE itself.
+
+The central idea is:
+
+$$
+\text{t-SNE uses Gaussian-shaped functions to measure how strongly one data point is associated with its neighboring data points.}
+$$
+
+Let us first start with one reference image.
+
+Imagine we have three MNIST images:
+
+- A: (reference image)
+- B: (another image that is identical to A)
+- C: (an image that is numerically farther from A)
+
+For simplicity, suppose their Euclidean distances from A are:
+
+| Image | $\qquad \qquad \qquad$ Distance from A |
+|:---|---:|
+| B | 2 |
+| C | 5 |
+
+We want to convert these distances into similarity values.
+
+A Gaussian function gives us a way to do that:
+
+$$
+s_{j|i} = e(-\frac{d(x_i,x_j)^2}{2\sigma_i^2})
+$$
+
+Here:
+
+- $x_i$: reference image A.
+- $x_j$: another image, B or C.
+- $d(x_i, x_j)$: Euclidean distance.
+- $\sigma_i$: Gaussian bandwidth for reference image A
+- $s_{j|i}$: unnormalized similarity.
+
+We are not calculating the full Gaussian probability density function anymore.
+
+We are using only its exponential component.
+
+For this first example, let's choose:
+
+$$
+\sigma_i = 2
+$$
+
+This is our chosen Gaussian bandwidth.
+
+Now to calculate the similarities.
+
+For image B, the distance is 2:
+
+$$
+s_{B|A} = e(-\frac{2^2}{2(2)^2})
+$$
+$$
+= e^{-\frac{4}{8}} = e^{-0.5}
+$$
+$$
+s_{B|A} \approx 0.6065
+$$
+
+For image C, the distance is 5:
+
+$$
+s_{C|A} = e^{-\frac{5^2}{2(2)^2}}
+$$
+$$
+= e^{-\frac{25}{8}} = e^{-3.125}
+$$
+$$
+s_{C|A} \approx 0.04394
+$$
+
+B has a much higher similarity than C because it is closer to A.
+
+For them to represent a probability distribution over these two candidate neighbors, we must normalize them.
+
+That means dividing each similarity by their total:
+
+So:
+
+$$
+0.6065 + 0.04394 = 0.65044
+$$
+
+$$
+p_{B|A} = \frac{0.6065}{0.65044}
+$$
+$$
+p_{C|A} = \frac{0.04394}{0.65044}
+$$
+
+This gives approximately:
+
+$$
+p_{B|A} = 0.9324
+$$
+$$
+p_{C|A} = 0.0676
+$$
+
+Now these are conditional probabilities.
+
+Interpretation: Given reference image A, B receives approximately 93.24% of the probability among these two candidate neighbors.
+
+#### <ins>Perplexity</ins>
+
+Now how do we choose the Gaussian bandwidth $\sigma_i$?
+
+- A small bandwidth makes the Gaussian narrow, emphasizing very close neighbors.
+- A large bandwidth makes it wider, giving more distant neighbors meaningful similarity.
+
+t-SNE addresses this using a parameter called perplexity.
+
+Before introducing its mathematical definition, I want to establish one intuition:
+
+If we increase the Gaussian bandwidth while keeping the distance fixed, what happens to the similarities of more distant points?
+
+t-SNE needs a way to choose an appropriate Gaussian bandwidth for each reference point.
+
+It uses **perplexity**.
+
+Perplexity can be understood intuitively as the effective number of neighbors that t-SNE considers important around a particular point.
+
+For example:
+
+- Perplexity 5: a relatively small neighborhood.
+- Perplexity 30: a broader neighborhood.
+- Perplexity 50: a broader neighborhood still.
+
+These are illustrative settings, not exact counts of neighbors that will be retained.
+
+Imagine two MNIST images:
+
+- Image A is surrounded by many similar handwritten digits.
+- Image B is relatively isolated, with only a few nearby images.
+
+Using exactly the same Gaussian bandwidth for both might not describe their local neighborhoods equally well.
+
+Instead, t-SNE adjusts the bandwidth for each point to achieve a specified perplexity. It does this using a numerical search, commonly binary search.
+
+Mathematically it is:
+
+$$
+Perp(P_i) = 2^{H(P_i)}
+$$
+
+where H(P_i) is the Shannon entropy of the conditional probability distribution around point $i$.
+
+To understand, suppose we have two reference images.
+
+Image A - Probability distributed among 10 neighbors
+
+For simplicity, assume each neighbor has an equal probability:
+
+$$
+p_j = 0.1
+$$
+
+All 10 neighbors contribute equally to the neighborhood.
+
+Image B - Probability concentrated on 2 neighbors
+
+Suppose two neighbors have probabilities of 0.5 each, while the remaining neighbors have probabilities close to zero.
+
+Most of the probability is concentrated on just two neighbors.
+
+Therefore:
+
+- Image A has a broader effective neighborhood.
+- Image B has a narrower effective neighborhood.
+
+<ins>**Introducing Entropy**</ins>
+
+This is precisely what Shannon entropy measures: how spread out or concentrated a probability distribution is.
+
+$$
+H(P_i) = -\sum_jp_{j|i}log_2(p_{j|i})
+$$
+
+We use base-2 logarithms here, so entropy is measured in bits. Let's calculate it for Image A.
+
+Since all 10 probabilities equal to 0.1:
+
+$$
+H(P_A) = -10(0.1log_20.1)
+$$
+
+Given:
+
+$$
+log_2(0.1) \approx -3.3219
+$$
+
+Therefore:
+
+$$
+H(P_A) \approx 3.3219
+$$
+
+And its perplexity is:
+
+$$
+Perp(P_A) = 2^{3.3219}
+$$
+$$
+Perp(P_A) \approx 10
+$$
+
+This is why perplexity is interpreted as the effective number of neighbors.
+
+What this means for t-SNE
+
+Consider this table:
+
+| Probability distribution $\qquad \qquad$ | Entropy | Perplexity |
+|:---|:---:|---:|
+| 10 equally likely neighbors | 3.322 | 10 |
+| 4 equally likely neighbors | 2 | 4 |
+| 2 equally likely neighbors | 1 | 2 |
+
+The more evenly probability is distributed across neighbors, the higher the entropy and perplexity.
+
+The more concentrated it is on a few neighbors, the lower the entropy and perplexity.
+
+Note that perplexity is an effective neighborhood size, not a strict limit on how many points t-SNE considers.
+
+What do we do when we want to get higher perplexity? Simply increase the Gaussian bandwidth $(\sigma_i)$.
+
+The reasoning is simple:
+1. Increasing $\sigma_i$ makes the Gaussian wider.
+2. More distant points retain higher similarity values.
+3. After normalization, probability becomes less concentrated among only the closest neighbors.
+4. The effective neighborhood generally becomes broader.
+5. Entropy and perplexity increase.
+
+The relationship we're establishing is:
+
+$$
+\sigma_i \uparrow \quad \Rightarrow H(P_i) \uparrow \quad \Rightarrow Perp(P_i) \uparrow
+$$
+
+This is the general behavior for a fixed set of distances.
+
+#### <ins>Joint Probabilities</ins>
+
+Now we need to understand that, the conditional probability $p_{j|i}$ is not necessarily equal to $p_{i|j}$.
+
+1. Conditional probabilities are directional
+
+Suppose we have two MNIST images, $A$ and $B$.
+
+We calculate:
+
+$$
+p_{B|A} = 0.8
+$$
+
+This means that, given $A$ as our reference image, $B$ has a high probability of being selected as its neighbor.
+
+But suppose:
+
+$$
+p_{A|B} - 0.2
+$$
+
+This means that, when $B$ is the reference image, $A$ has a much lower probability of being selected.
+
+These values can differ because each reference image has its own Gaussian bandwidth $\sigma_i$, adjusted to achieve the desired perplexity. We want a symmetric relationship between these two images.
+
+2. Symmetrization
+
+t-SNE achieves this by combining the two conditional probabilities
+
+$$
+p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}
+$$
+
+Here:
+
+- $p_{j|i}$: probability of B given A.
+- $p_{i|j}$: probability of A given B.
+- N: total number of data points.
+- p_{ij}: joint probability assigned to the pair.
+
+Let's use a small example with $N = 100$.
+
+Given:
+
+$$
+p_{B|A} = 0.8
+$$
+$$
+p_{A|B} = 0.2
+$$
+
+Substitute:
+
+$$
+p_{AB} = \frac{0.8 + 0.2}{2(100)}
+$$
+
+Notice that:
+
+$$
+p_{AB} = p_{BA}
+$$
+
+The relationship is now symmetric.
+
+Note that the division by $2N$ is part of the global normalization used in standard t-SNE. It ensures that all joint probabilities across distinct pairs sum to 1.
+
+#### <ins>Student's t-distribution</ins>
+
+Instead of using a Gaussian distribution to calculate similarities in the reduced space, t-SNE uses a Student's t-distribution with one degree of freedom.
+
+This is also known as the Cauchy distribution
+
+Its similarity function is:
+
+$$
+q_{ij} = \frac{(1 + ||y_i - y_j||^2)^{-1}}{\sum_{k \neq l}(1 + ||y_k - y_l||^2)^{-1}}
+$$
+
+Familiarize:
+
+- $y_i$: position of point $i$ in 3D.
+- $y_j$: position of another point in 3D
+- $||y_i - y_j ||^2$: squared Euclidean distance between them.
+- $q_{ij}$: normalized similarity in the reduced space.
+
+Notice that the Gaussian exponential has been replace with:
+
+$$
+(1 + d^2)^{-1}
+$$
+
+This is the heavy-tailed similarity function.
+
+The important difference is how quickly similarity decreases as distance increases.
+
+Let's compare the two functions:
+
+$$
+\text{Gaussian: }e^{\frac{-d^2}{2}}
+$$
+$$
+\text{Student's t: }\frac{1}{1 + d^2}
+$$
+
+For illustration, we'll use the same distance values.
+
+Consider this table:
+
+| $\qquad \qquad$ Distance $d$ | $\qquad \qquad$ Gaussian | $\qquad \qquad$ Student's t|
+|:---|:---:|---:|
+|0|1.0000|1.0000|
+|1|0.6065|0.5000|
+|2|0.1353|0.2000|
+|3|0.0111|0.1000|
+|5|0.000004|0.0385
+
+Notice that at larger distances, Student's t-distribution retains considerably higher similarity values.
+
+This allows points to spread farther apart in the reduced space, helping alleviate crowding.
+
+Note that this does not mean t-SNE forces every point apart. The final arrangement depends on the optimization process and the original similarities.
+
+#### <ins>KL Divergence</ins>
+
+Recall the two probability distributions we've constructed:
+
+- P: similarities between images in the original 64-dimensional space
+- Q: similarities between their positions in the reduced 3-D space.
+
+Notice that we used 64-dimensional space this time. We are simply going to visualize the information on the third layer of the network.
+
+Where:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 10
+$$
+
+64 is the dimensions of the output in the third layer.
+
+We use KL divergence, formally known as Kullback-Leibler divergence. KL divergence measures how different two probability distributions are.
+
+$$
+D_{KL}(P||Q) = \sum_{i \neq j} p_{ij} log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Where it is interpreted as:
+
+$$
+\text{t-SNE wants to minimize the difference between the original neighborhood relationships and the relationships in the 3-D visualization.}
+$$
+
+If the two distributions match perfectly:
+
+$$
+P = Q
+$$
+
+then:
+
+$$
+D_{KL}(P||Q) = 0
+$$
+
+Suppose we have two neighboring images, $A$ and $B$.
+
+In the original 64-dimensional space, their joint probability is:
+
+$$
+p_{AB} = 08
+$$
+
+After placing them in 3-D, suppose their joint probability becomes:
+
+$$
+q_{AB} = 0.2
+$$
+
+The original space considers these images strongly associated, but the 3-D representation does not.
+
+This is a discrepancy that t-SNE should try to correct. The KL divergence measures such discrepancies across all pairs of points.
+
+Consider the formula:
+
+$$
+D_{KL}(P||Q) = \sum_{i \neq j}p_{ij}log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Where:
+
+- $p_{ij}$ - Original-space joint probability
+- $q_{ij}$ - 3-D space joint probability
+- $\frac{p_{ij}}{q_{ij}}$ - How different the two probabilities are
+- $log(\frac{p_{ij}}{q_{ij}})$ - Logarithmic measure of that difference
+- $\sum$ - Accumulates discrepancies across all pairs
+
+An important property of this particular KL divergence is that it penalizes cases where $P$ assigns high probability to a pair but $Q$ assigns it low probability.
+
+This is why t-SNE emphasizes preserving nearby relationships.
+
+Let's calculate one contribution to the KL divergence.
+
+Given:
+
+$$
+p_{AB} = 0.8
+$$
+$$
+q_{AB} = 0.2
+$$
+
+The contribution is:
+
+$$
+p_{AB}log(\frac{p_{AB}}{q_{AB}})
+$$
+
+Substitute:
+
+$$
+= 0.8log(\frac{0.8}{0.2})
+$$
+$$
+= 0.8log(4)
+$$
+
+Using the natural logarithm:
+
+$$
+= 0.8(1.3863)
+$$
+$$
+\approx 1.1090
+$$
+
+Now what happens if $p_{AB} = q_{AB}$?
+
+Suppose we have:
+
+$$
+p_{AB} = 0.5, \qquad \text{and} \qquad q_{AB} = 0.5
+$$
+
+Then calculate:
+
+$$
+p_{AB}log(\frac{p_{AB}}{q_{AB}})
+$$
+$$
+p_{AB}log(\frac{0.5}{0.5})
+$$
+$$
+p_{AB}log(1)
+$$
+
+Since:
+
+$$
+log(1) = 0
+$$
+
+we get $0$ when both $p_{AB}$ and $q_{AB}$ are equal.
+
+It can be interpreted as the original and reduced representations assign exactly the same probability to this pair. Therefore, this pair contributes nothing to the KL divergence.
+
+So the smaller the KL divergence, the closer the two distributions are in this sense.
+
+Note that a zero contribution from one pair does not necessarily mean the entire KL divergence is zero. The complete divergence is zero only when the two probability distributions match across all pairs.
+
+#### <ins>Optimization</ins>
+
+What exactly are we trying to optimize?
+
+Let us recall that we already have:
+
+- $P$: represents similarities observations in the original high-dimensional space.
+- $Q$: represents similarities between observations in the reduced, low-dimensional space.
+
+We measure their difference using KL divergence:
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+Here, $C$ is our cost function.
+
+Optimization is the process of finding values for certain variables that minimize or maximize a mathematical function.
+
+In our case, we want to minimize $C$.
+
+Basically:
+
+$$
+\text{Find coordinates that minimize }D_{KL}(P||Q) 
+$$
+
+We are not changing the original MNIST images, the neural network weights, or the 64-dimensional activation vectors.
+
+We are changing the coordinates of the observations in the new three-dimensional space.
+
+For example, suppose we have three observations:
+
+$$
+Y = \begin{bmatrix}
+1 && 2 && 3 \\
+4 && 5 && 6 \\
+7 && 8 && 9
+\end{bmatrix}
+$$
+
+Each row represents one observation's 3-D coordinates.
+
+We simple need to find better coordinates:
+
+$$
+Y_{initial} \rightarrow Y_{optimized}
+$$
+
+As those coordinates change, the distance between observations change. Consequently, their similarities and the distribution $Q$ change too.
+
+The original distribution $P$, however, stays fixed.
+
+Now how do we find better coordinates?
+
+We use gradient descent.
+
+Recall that we want:
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+- $P$ contains the similarities between MNIST observations in the original 64-dimensional space.
+- $Q$ contains the similarities between those same observations in the reduced 3-D space
+- $Y$ contains the 3-D coordinates that we want to optimize.
+
+We want to find the coordinates $Y$ that makes $Q$ resemble $P$ as closely as possible.
+
+In t-SNE, we calculate how the KL divergence changes with respect to each point's coordinates:
+
+$$
+\frac{\partial C}{\partial y_i} = 4 \sum_j (p_{ij} - q_{ij})\frac{y_i - y_j}{1 + ||y_i - y_j||^2}
+$$
+
+- $p_{ij}$: Similarity between points in the original space
+- $q_{ij}$: Similarity between points in the reduced space
+- $p_{ij} - q_{ij}$: Difference between the two similarities
+- $y_i - y_j$: Direction and displacement between points in 3-D
+- $1 + ||y_i - y_j||^2$: Student-t distance adjustment
+
+The gradient combines these differences across the other observations to determine how a point should move.
+
+Let's isolate one pair off observations first, $i$ and $j$.
+
+There are two important cases.
+
+Case A: $p_{ij} > q_{ij}$
+
+The original space considers these observations more similar than the 3-D space does.
+
+For example:
+
+$$
+p_{ij} = 0.08, \qquad \qquad q_{ij} = 0.02
+$$
+
+The difference is positive.
+
+The gradient-descent update pushes the observations toward each other, increasing their low-dimensional similarity.
+
+Case B: $p_{ij} < q_{ij}$
+
+The 3-D space considers these observations more similar than the original space does.
+
+For example:
+
+$$
+p_{ij} = 0.01, \qquad \qquad q_{ij} = 0.06
+$$
+
+The difference is negative.
+
+The update pushes the observations away from each other, decreasing their low-dimensional similarity.
+
+This is the central intuition behind t-SNE optimization: it adjusts the coordinates to correct the differences between $P$ and $Q$.
+
+The update follows the same principles as updating the weights in the neural network itself:
+
+$$
+Y^{(t+1)} = Y^{(t)} - \eta \nabla_{Y}C
+$$
+
+- $Y^{t}$ is the current set of 3-D coordinates.
+- $\nabla_{Y}C$ contains the gradients for all coordinates.
+- $\eta$ is the learning rate.
+- $Y^{(t+1)}$ is the updated set of coordinates.
+
+This process repeats:
+
+1. Calculate distances between the 3-D points.
+2. Calculate the low-dimensional similarities $Q$.
+3. Compare $Q$ with the fixed similarities $P$.
+4. Calculate gradients.
+5. Update the coordinates.
+6. Repeat until the optimization stopping condition is reached.
+
+The points are not optimized independently. Each point's gradient depends on its relationships with the other points.
+
+#### <ins>Applying t-SNE</ins>
+
+Now to actually apply the concept altogether. We start with the 64-dimensional vector in `a2`.
+
+The neural network architecture that we had is:
+
+$$
+784 \rightarrow 128 \rightarrow 64 \rightarrow 10
+$$
+
+The second hidden layer calculates:
+
+$$
+z_2 = aW_2 + b_2
+$$
+$$
+a_2 = ReLU(z_2)
+$$
+
+Recall that ReLU is:
+
+$$
+ReLU(x) = max(0,x)
+$$
+
+It replaces negative activation values with zero.
+
+For every MNIST image, the network produces a vector containing 64 activation values.
+
+Let's call four observations A, B, C and D.
+
+For simplicity, our illustrative vectors have only three nonzero components. The remaining 61 components are zero.
+
+$$
+A = \begin{bmatrix} 0.2, \\ 0.1, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+B = \begin{bmatrix} 0.3, \\ 0.1, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+C = \begin{bmatrix} 1.2, \\ 1.0, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+$$
+D = \begin{bmatrix} 1.3, \\ 1.0, \\ 0, \\ 0, \\ \dots, \\ 0 \end{bmatrix}
+$$
+
+We can combine these vectors into a matrix:
+
+$$
+X = \begin{bmatrix}
+A \\
+B \\
+C \\
+D
+\end{bmatrix}
+$$
+
+Its dimensions are:
+
+$$
+X \in \mathbb{R}^{4 \times 64}
+$$
+
+Four observations, each described by 64 features.
+
+Now to Euclidean distance, we know that:
+
+$$
+d(A, B) = \sqrt{\sum_{k=1}^{64}(A_k - B_k)^2}
+$$
+
+This is the 64-dimensional extension of the Pythagorean theorem.
+
+Let's calculate the distance between $A$ and $B$.
+
+$$
+d(A, B) = \sqrt{(0.2-0.3)^2+(0.1-0.1)^2+0^2+\cdots+0^2}
+$$
+$$
+= \sqrt{(-0.1)^2 + 0^2}
+$$
+$$
+= 0.1
+$$
+
+Now compare $A$ and $C$:
+
+$$
+d(A, C) = \sqrt{(0.2 - 1.2)^2+(0.1 - 1.0)^2}
+$$
+$$
+= \sqrt{1 + 0.81}
+$$
+$$
+= 1.3454
+$$
+
+Now suppose we have these results:
+
+| Pair $\qquad \qquad \qquad \qquad$ | $\qquad \qquad \qquad$ Euclidean distance |
+|:---|---:|
+| A-B |0.1000|
+| A-C |1.3454|
+| A-D |1.4213|
+| B-C |1.2728|
+| B-D |1.3454|
+| C-D |0.1000|
+
+Notice that $A$ and $B$ are close, and $C$ and $D$ are close. 
+
+We have discovered two pairs of nearby observations.
+
+Now for Gaussian distribution, we know that:
+
+$$
+w_{j|i} = e(-\frac{||x_i - x_j||^2}{2\sigma_i^2})
+$$
+
+Remember that a larger $\sigma_i$ makes the Gaussian distribution wider. This means distant observations retain more similarity.
+
+While a smaller $\sigma_i$ makes the distribution narrower, emphasizing nearby observations.
+
+For this numerical demonstration, we'll use:
+
+$$
+\sigma = 0.5
+$$
+
+This is a fixed illustrative bandwidth. Actual t-SNE chooses an individual bandwidth for each observation using a binary search to match a target perplexity. 
+
+Calculating Gaussian similarity
+
+For $A$ and $B$:
+
+$$
+d(A, B) = 0.1
+$$
+
+Substitute:
+
+$$
+w_{B|A} = e(-\frac{0.1^2}{2(0.5)^2})
+$$
+$$
+= e(-\frac{0.01}{0.5})
+$$
+$$
+= e(-0.02)
+$$
+$$
+w_{B|A} = 0.9802
+$$
+
+Now $A$ and $C$:
+
+$$
+w_{C|A} = e(-\frac{1.3454^2}{0.5})
+$$
+$$
+= e(-3.62)
+$$
+$$
+w_{C|A} = 0.0268
+$$
+
+Compare:
+
+| Pair | Distance | $\qquad \qquad$ Gaussian similarity |
+|:---|:---:|---:|
+| A-B |0.1000|0.9802|
+| A-C |1.3454|0.0268|
+
+The nearby observation receives a much more higher similarity.
+
+Now the conditional probabilities, what we only have is simple the similarities, not the probabilities yet.
+
+For a particular reference observation A, we need the probabilities of finding its neighbors.
+
+The equation is:
+
+$$
+p_{j|i} = \frac{w_{j|i}}{\sum_{k \neq i}w_{k|i}}
+$$
+
+The denominator adds the similarities between $A$ and every other observation.
+
+For $A$, our Gaussian weights are:
+
+$$
+\begin{bmatrix} 0.980199, \\ 0.026783, \\ 0.017597 \end{bmatrix}
+$$
+
+Their sum is:
+
+$$
+0.980199 + 0.026783 + 0.017597 = 1.024579
+$$
+
+Now divide each weight by that sum.
+
+$$
+p_{B|A} = \frac{0.980199}{1.024579}
+$$
+$$
+p_{B|A} = 0.956684
+$$
+
+Similarly:
+
+$$
+p_{C|A} = 0.026140
+$$
+$$
+p_{D|A} = 0.017175
+$$
+
+Therefore:
+
+$$
+P_A = \begin{bmatrix} 0.956684, \\ 0.026140, \\ 0.017175 \end{bmatrix}
+$$
+
+Check the sum:
+
+$$
+0.956684 + 0.026140 + 0.017175 \approx 1
+$$
+
+Each observation has its own conditional probability distribution, and each distribution sums to one. 
+
+Now for Shannon entropy, we need to measure how spread out the probability is:
+
+$$
+H(P_i) = -\sum_j p_{j|i} log_2 (p_{j|i})
+$$
+
+Entropy measures uncertainty or spread in a probability distribution.
+
+For observation $A$:
+
+$$
+H(P_A) = -\sum_j p_{j|A}log_2(p_{j|A})
+$$
+
+Substitute:
+
+$$
+H(P_A) = -\begin{bmatrix} 0.956684 log_2(0.956684) + 0.026140 log_2(0.026140) + 0.017175 log_2(0.017175)\end{bmatrix}
+$$
+$$
+H(P_A) = 0.299260 \text{ bits}
+$$
+
+This is relatively low because most of the probability is concentrated on $B$.
+
+Now comes perplexity, which will interpret the entropy as an effective neighborhood size.
+
+$$
+Perp(P_i) = 2^{H(P_i)}
+$$
+
+For A:
+
+$$
+Perp(P_A) = 2^{0.299260}
+$$
+$$
+Perp(P_A) = 1.230513
+$$
+
+This means the distribution has an effective neighborhood size of approximately 1.23 observations.
+
+Now for joint probabilities, where it makes the relationships symmetric.
+
+Since we already have conditional probabilities, in which we arrive toward the problem of:
+
+$$
+p_{B|A} \neq p_{A|B}
+$$
+
+We therefore introduce symmetry to these probabilities:
+
+$$
+p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}
+$$
+
+Here, $N = 4$, because our demonstration has four observations.
+
+For $A$ and $B$:
+
+$$
+p_{AB} = \frac{0.956684 + 0.936962}{2(4)}
+$$
+$$
+= \frac{1.893646}{8}
+$$
+$$
+p_{AB} = 0.236706
+$$
+
+Now the result is symmetric:
+
+$$
+p_{AB} = p_{BA}
+$$
+
+Now we have:
+
+Joint probability matrix $P$
+
+$$
+P \approx \begin{bmatrix}
+0 && 0.236706 && 0.006468 && 0.004294 \\
+0.236706 && 0 && 0.009359 && 0.006468 \\
+0.006468 && 0.009359 && 0 && 0.236706 \\
+0.004294 && 0.006468 && 0.236706 && 0 
+\end{bmatrix}
+$$
+
+This is our reference distribution. We call it P, and it stays fixed during t-SNE optimization. 
+
+Now we get to Student-t distribution, where we will calculate similarities in 3-D.
+
+This is where dimensionality reduction comes in. We need to represent the same four observations using three coordinates instead of 64.
+
+Let's initialize some illustrative 3-D coordinates:
+
+$$
+Y = \begin{bmatrix}
+0 && 0 && 0 \\
+0.2 && 0.1 && 0 \\
+1.0 && 0.7 && 0.2 \\
+1.2 && 0.8 && 0.1
+\end{bmatrix}
+$$
+
+Each row is one observation's position in 3-D
+
+Notice that these are not the original activations. They are new coordinates that t-SNE will optimize. 
+
+For the low-dimensional space, t-SNE uses:
+
+$$
+s_{ij} = \frac{1}{1 + ||y_i - y_j||^2}
+$$
+
+Then normalizes:
+
+$$
+q_{ij} = \frac{s_{ij}}{\sum_{k \neq l}s_{kl}}
+$$
+
+Calculating the similarity between $A$ and $B$.
+
+$$
+y_A = \begin{bmatrix} 0, \\ 0, \\ 0, \end{bmatrix}
+$$
+$$
+y_B = \begin{bmatrix} 0.2, \\ 0.1, \\ 0, \end{bmatrix}
+$$
+
+The squared distance is:
+
+$$
+||y_A - y_B||^2 = (-0.2)^2 + (-0.1)^2
+$$
+$$
+= 0.04 + 0.01 = 0.05
+$$
+
+Therefore:
+
+$$
+s_{AB} = \frac{1}{1 + 0.05}
+$$
+$$
+s_{AB} = 0.952381
+$$
+
+After normalization:
+
+$$
+q_{AB} = 0.135866
+$$
+
+Compare this with the original joint probability:
+
+$$
+p_{AB} = 0.236706
+$$
+$$
+q_{AB} = 0.135866
+$$
+
+The 3-D representation currently assigns less probability to the A-B relationship than the original representation does.
+
+Now finally, we get to KL divergence; where it measures how different $P$ and $Q$ are
+
+Since we already have $P$ and $Q$, we need a mathematical measure of their difference.
+
+$$
+D_{KL}(P||Q) = \sum_{i \neq j}p_{ij}log(\frac{p_{ij}}{q_{ij}})
+$$
+
+Let's use the A-B pair to understand one contribution.
+
+$$
+p_{AB} = 0.236706
+$$
+$$
+q_{AB} = 0.135866
+$$
+
+Its contribution to the KL divergence is:
+
+$$
+0.236706 log(\frac{0.236706}{0.135866})
+$$
+$$
+\approx 0.1317
+$$
+
+This is one contribution. The complete KL divergence adds the contributions from all ordered pairs.
+
+For our four-point example:
+
+$$
+D_{KL}(P||Q) = 0.415899
+$$
+
+We want to reduce this value.
+
+t-SNE uses $D_{KL}(P||Q)$, which particularly penalizes cases where an original-space neighbor receives too little probability in the reduced space.
+
+Then optimization, where we correct the 3-D coordinates.
+
+$$
+C = D_{KL}(P||Q)
+$$
+
+We want to minimize $C$.
+
+What we want to get is:
+
+$$
+\frac{\partial C}{\partial y_i} = 4 \sum_j(p_{ij} - q_{ij})\frac{y_i - y_j}{1 + ||y_i - y_j||^2}
+$$
+
+This is basically the same process as our backpropagation in our neural network itself which updates its own parameters.
+
+Now if $p_{ij} > q_{ij}$; the original space considers the observations more similar. the update attracts them. While if $p_{ij} < q_{ij}$; the 3-D space considers them more similar, and pushes them apart.
+
+Using the values from our example, the gradient for $A$ is:
+
+$$
+\nabla_{y_{A}}C = \begin{bmatrix}
+0.067141 \\
+0.060196 \\
+0.021205
+\end{bmatrix}
+$$
+
+Then use gradient-descent:
+
+$$
+y_A^{new} = y_A^{old} - \eta \nabla_{y_{A}}C
+$$
+
+Supposing that $\eta = 0.5$:
+
+$$
+y_A^{new} = \begin{bmatrix}
+-0.033570 \\
+-0.060196 \\
+-0.021205
+\end{bmatrix}
+$$
+
+Then repeat the entire process until the adjustments slowly replicates the relationship of the high dimensional data into a smaller one.
 
