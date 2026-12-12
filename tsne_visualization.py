@@ -14,4 +14,11 @@ with open("images/t10k-images-idx3-ubyte", "rb") as file:
 with open("images/t10k-labels-idx1-ubyte", "rb") as file:
     labels = np.frombuffer(file.read(), dtype=np.uint8, offset=8)
 
-    
+num_images = 1000
+
+images = images[:num_images * 784]
+labels = labels[:num_images]
+
+images = images.astype(np.float32) / 255.0
+
+images = images.reshape(num_images, 784)
