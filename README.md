@@ -6020,7 +6020,23 @@ As we can see the digits have grouped themselves into specific areas after forwa
 
 Now we also observe the graphs of Model 3.2 with 5k and 1k Images instead.
 
-![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_5k_images.png) ![Model 3.2 1k](graphs/mnist_tsne_3d_a2_model3.2_1k_images.png)
+![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_5k_images.png) ![Model 3.2 1k](graphs/mnist_tsne_3d_a2_model3.2.png)
 
 Obviously, we can see a clear difference between a t-SNE representation with lesser sample images than the one with greater sample images.
+
+
+Now we should also do a side by side comparison with Model 3.2 and Model 1.1
+
+![Model 3.2 10k](graphs/mnist_tsne_3d_a2_model3.2_10k_images.png) ![Model 1.1 10k](graphs/mnist_tsne_3d_a2_model1.1_10k_images.png)
+
+As you can see, there is a clear difference between the two, even with a small difference in accuracy in terms of performance; there is significant change depending on how the network was trained.
+
+To finalize the project
+
+Here is a comparison of both a raw input t-SNE representation and a processed digit t-SNE representation in Model 3.2
+
+![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_10k_images.png) ![Model 3.2 5k](graphs/mnist_tsne_3d_a2_model3.2_10k_images_raw_inputs.png)
+
+
+Some might expect raw inputs to be scattered around randomly, which is valid. But it should be noted that, despite raw inputs; they still form distinct shapes that could classify them into groups, just most of the time the incorrect ones. Which is why we need the network to generalize the similarities of the digits. 
 
