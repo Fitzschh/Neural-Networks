@@ -22,3 +22,12 @@ labels = labels[:num_images]
 images = images.astype(np.float32) / 255.0
 
 images = images.reshape(num_images, 784)
+
+z = images @ M.T + b
+
+a = np.maximum(0, z)
+
+z2 = a @ M2.T + b2
+
+a2 = np.maximum(0, z2)
+
