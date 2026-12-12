@@ -41,7 +41,7 @@ ax = fig.add_subplot(111, projection="3d")
 
 scatter = ax.scatter(X_embedded[:, 0], X_embedded[:, 1], X_embedded[:, 2], c=labels, cmap="tab10", s=12, alpha=0.7)
 
-ax.set_title("MNIST 3D t-SNE Visualization")
+ax.set_title("MNIST 3D t-SNE Visualization (Model 3.2)")
 
 ax.set_xlabel("t-SNE Dimension 1")
 ax.set_ylabel("t-SNE Dimension 2")
