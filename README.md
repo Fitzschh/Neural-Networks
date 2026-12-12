@@ -5912,3 +5912,88 @@ $$
 \frac{\partial C}{\partial y_i}
 $$
 
+This is basically the same process as what backpropagation does with updating its own parameters.
+
+Let's simplify the loss first.
+
+Using the logarithm property:
+
+$$
+log(\frac{a}{b}) = log(a) - log(b)
+$$
+
+We should obtain:
+
+$$
+C = \sum_{i \neq j} p_{ij} log(p_{ij}) - \sum_{i \neq j}p_{ij} log(q_{ij})
+$$
+
+The first term is constant with respect to our 3-D coordinates, because $y_i$ influences $q_{ij}$, but it doesn't influence $p_{ij}$ at all, since $p_{ij}$ is the probability of the original 64-dimensional vector we initialized with. So, we can say that we are deriving the loss with respect to $y_i$ which propagates through $q_{ij}$.
+
+Therefore:
+
+$$
+\frac{\partial C}{\partial y_i} = -\frac{\partial}{\partial y_i}\sum_{a \neq b} p_{ab} log(q_{ab})
+$$
+
+Now differentiate the normalized probability $q_{ab}$.
+
+Recall that:
+
+$$
+q_{ab} = \frac{w_{ab}}{Z}
+$$
+
+Where:
+
+$$
+w_{ab} = \frac{1}{1 + ||y_a - y_b||^2}
+$$
+
+and:
+
+$$
+Z = \sum_{k \neq l} w_{kl}
+$$
+
+So $q_{ab}$ has two things that depend on the coordinates:
+
+1. Its numerator, $w_{ab}$
+2. Its denominator, $Z$, because $Z$ is the sum of all similarities.
+
+This normalization is important. Changing one point can affect not only its own similarity with another point, but also the normalized probabilities of other pairs.
+
+Now take the logarithm:
+
+$$
+log(q_{ab}) = log(\frac{w_{ab}}{Z})
+$$
+$$
+log(q_{ab}) = log(w_{ab}) - log(Z)
+$$
+
+Substitute this into our loss derivative:
+
+$$
+\frac{\partial C}{\partial y_i} = -\sum_{a \neq b} p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + \sum_{a \neq b}p_{ab} \frac{\partial log(Z)}{\partial y_i}
+$$
+
+Because $Z$ does not depend on the summation indices $a$, $b$, we can take its derivative outside that sum:
+
+$$
+\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + (\sum_{a \neq b}p_{ab})\frac{\partial log(Z)}{\partial y_i}
+$$
+
+Remember that all the joint probabilities in $P$ sum to 1:
+
+$$
+\sum_{a \neq b}p_{ab} = 1
+$$
+
+Thus:
+
+$$
+\frac{\partial C}{\partial y_i} = -\sum_{a \neq b}p_{ab}\frac{\partial log(w_{ab})}{\partial y_i} + \frac{\partial log(Z)}{\partial y_i}
+$$
+
+Now it is significantly simplified. 
