@@ -5940,21 +5940,22 @@ Now differentiate the normalized probability $q_{ab}$.
 
 Recall that:
 
-$$
+```math
 q_{ab} = \frac{w_{ab}}{Z}
-$$
+```
 
 Where:
 
-$$
+```math
 w_{ab} = \frac{1}{1 + \|y_a - y_b\|^2}
-$$
+```
 
 and:
 
-$$
+```math
 Z = \sum_{k \neq l} w_{kl}
-$$
+```
+
 
 
 So $q_{ab}$ has two things that depend on the coordinates:
