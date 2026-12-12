@@ -31,3 +31,6 @@ z2 = a @ M2.T + b2
 
 a2 = np.maximum(0, z2)
 
+tsne = TSNE(n_components=3, perplexity=30, learning_rate="auto", init="pca", max_iter=1000, random_state=42)
+
+X_embedded = tsne.fit_transform(a2)
