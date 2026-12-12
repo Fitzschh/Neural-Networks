@@ -6,7 +6,7 @@ from sklearn.manifold import TSNE
 from model_io import load_model
 
 
-M, b, M2, b2, OL, b3 = load_model("model3.2")
+M, b, M2, b2, OL, b3 = load_model("model1.1")
 
 with open("images/t10k-images-idx3-ubyte", "rb") as file:
     images = np.frombuffer(file.read(), dtype=np.uint8, offset=16)
@@ -41,7 +41,7 @@ ax = fig.add_subplot(111, projection="3d")
 
 scatter = ax.scatter(X_embedded[:, 0], X_embedded[:, 1], X_embedded[:, 2], c=labels, cmap="tab10", s=12, alpha=0.7)
 
-ax.set_title("MNIST 3D t-SNE Visualization (Model 3.2) w/ 10k Images")
+ax.set_title("MNIST 3D t-SNE Visualization (Model 1.1) w/ 10k Images")
 
 ax.set_xlabel("t-SNE Dimension 1")
 ax.set_ylabel("t-SNE Dimension 2")
@@ -53,6 +53,6 @@ ax.add_artist(legend)
 
 plt.tight_layout()
 
-plt.savefig("graphs/mnist_tsne_3d_a2_model3.2_10k_images.png", dpi=300)
+plt.savefig("graphs/mnist_tsne_3d_a2_model1.1_10k_images.png", dpi=300)
 
 plt.show()
