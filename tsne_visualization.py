@@ -33,7 +33,7 @@ a2 = np.maximum(0, z2)
 
 tsne = TSNE(n_components=3, perplexity=30, learning_rate="auto", init="pca", max_iter=1000, random_state=42)
 
-X_embedded = tsne.fit_transform(a)
+X_embedded = tsne.fit_transform(images)
 
 fig = plt.figure(figsize=(12, 9))
 
@@ -41,7 +41,7 @@ ax = fig.add_subplot(111, projection="3d")
 
 scatter = ax.scatter(X_embedded[:, 0], X_embedded[:, 1], X_embedded[:, 2], c=labels, cmap="tab10", s=12, alpha=0.7)
 
-ax.set_title("MNIST 3D t-SNE Visualization (Model 3.2) w/ 10k Images 1st Layer only")
+ax.set_title("MNIST 3D t-SNE Visualization (Model 3.2) w/ 10k Images Raw Inputs only")
 
 ax.set_xlabel("t-SNE Dimension 1")
 ax.set_ylabel("t-SNE Dimension 2")
@@ -53,6 +53,6 @@ ax.add_artist(legend)
 
 plt.tight_layout()
 
-plt.savefig("graphs/mnist_tsne_3d_a_model3.2_10k_images_1st_layer.png", dpi=300)
+plt.savefig("graphs/mnist_tsne_3d_images_model3.2_10k_images_raw_inputs.png", dpi=300)
 
 plt.show()
