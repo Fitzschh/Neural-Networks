@@ -34,3 +34,10 @@ a2 = np.maximum(0, z2)
 tsne = TSNE(n_components=3, perplexity=30, learning_rate="auto", init="pca", max_iter=1000, random_state=42)
 
 X_embedded = tsne.fit_transform(a2)
+
+fig = plt.figure(figsize=(12, 9))
+
+ax = fig.add_subplot(111, projection="3d")
+
+scatter = ax.scatter(X_embedded[:, 0], X_embedded[:, 1], X_embedded[:, 2], c=labels, cmap="tab10", s=12, alpha=0.7)
+
