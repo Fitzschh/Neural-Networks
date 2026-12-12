@@ -5718,4 +5718,20 @@ $$
 
 This is relatively low because most of the probability is concentrated on $B$.
 
-Now comes perplexity.
+Now comes perplexity, which will interpret the entropy as an effective neighborhood size.
+
+$$
+Perp(P_i) = 2^{H(P_i)}
+$$
+
+For A:
+
+$$
+Perp(P_A) = 2^{0.299260}
+$$
+$$
+Perp(P_A) = 1.230513
+$$
+
+This means the distribution has an effective neighborhood size of approximately 1.23 observations.
+
