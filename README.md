@@ -5947,7 +5947,7 @@ $$
 Where:
 
 $$
-w_{ab} = \frac{1}{1 + ||y_a - y_b||^2}
+w_{ab} = \frac{1}{1 + \|y_a - y_b\|^2}
 $$
 
 and:
@@ -5955,6 +5955,7 @@ and:
 $$
 Z = \sum_{k \neq l} w_{kl}
 $$
+
 
 So $q_{ab}$ has two things that depend on the coordinates:
 
