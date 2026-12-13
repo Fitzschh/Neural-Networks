@@ -4,8 +4,18 @@
 
 $\qquad \qquad \qquad \qquad$ ![Neural Networks](assets/neural-network-heading.webp)
 
-## Overview
+### Abstract
 
+This project explores the mathematical foundations and computational implementation of a neural networks using a MNIST Handwritten Digit Classifier as a basis problem. Starting from linear algebra, through vectors, matrix, exponentials and logarithms, to calculus, partial derivatives, gradients, and probabilities. The project emphasizes how heavy the role of mathematics is to this field. 
+
+Using a Multilayer Perceptron (MLP), the project was able to successfully implement a working neural network that is able to classify a handwritten digit. The implementation strongly highlights the entire training process, such as forward propagation, backpropagation, and gradient-descent. Moreover, optimization algorithms were also explored; such as: Stochastic Gradient Descent (SGD), SGD with Momentum, RMSProp, and Adam.
+
+Beyond implementation, the project also explored computational analysis, the differences between implementations of pure Python with a NumPy based implementation, computational efficiency, computational and hardware limitations. The project was also able to visualize the implemented network using t-SNE, as well as explore the idea of t-SNE itself.
+
+In conclusion, the project aims to provide a foundational study of neural network mechanics. Starting with mathematical theory up to practical implementation and optimization.
+
+
+## Overview
 
 ### What the project is
 
